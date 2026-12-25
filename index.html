@@ -1206,7 +1206,7 @@
             });
 
             let formattedYtChannels = combinedYtChannels.map((yt, idx) => {
-                let icon = (yt.logo && yt.logo.trim() !== '') ? `<img src="${yt.logo}" alt="logo">` : YT_SVG_ICON;
+                let icon = (yt.logo && /^(https?:\/\/|data:image\/)/i.test(yt.logo.trim())) ? `<img src="${yt.logo.trim().replace(/"/g, '&quot;')}" alt="logo">` : YT_SVG_ICON;
                 return {
                     id: 'ytch_' + idx + '_' + yt.target,
                     name: (yt.featured ? '★ ' : '') + yt.name,
@@ -1222,8 +1222,8 @@
 
             let formattedCustom = customStreams.map(s => {
                 let icon = '📡';
-                if(s.logo && s.logo.trim() !== '') {
-                    icon = `<img src="${s.logo}" alt="logo">`;
+                if(s.logo && /^(https?:\/\/|data:image\/)/i.test(s.logo.trim())) {
+                    icon = `<img src="${s.logo.trim().replace(/"/g, '&quot;')}" alt="logo">`;
                 } else {
                     let urlLower = s.url.toLowerCase();
                     if(urlLower.includes('youtube.com') || urlLower.includes('youtu.be')) {
