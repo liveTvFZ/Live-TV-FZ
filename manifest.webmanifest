@@ -1,0 +1,13 @@
+{
+  "name": "Live TV FZ",
+  "short_name": "Live TV FZ",
+  "description": "Watch Global Live TV",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#020806",
+  "theme_color": "#020806",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
