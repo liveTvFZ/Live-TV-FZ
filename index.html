@@ -526,6 +526,15 @@
         .server-choice{display:flex;justify-content:space-between;align-items:center;width:100%;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:15px 17px;margin-bottom:10px;font-weight:800;cursor:pointer;text-align:left}
         .server-choice:hover{border-color:#ff6b35}
         .official-btn{display:block;text-align:center;background:linear-gradient(135deg,#ff6b35,#e64a19);color:#fff;text-decoration:none;border-radius:15px;padding:15px;font-weight:900;margin-bottom:10px}
+        .match-note{background:#0d1526;border:1px solid rgba(255,107,53,.45);border-radius:15px;padding:14px 16px;text-align:center;color:#cbd5e1;line-height:1.55;font-size:13px;margin-bottom:12px}
+        .match-channels-heading{font-size:14px;font-weight:900;margin:4px 0 10px}
+        .match-channel{display:flex;align-items:center;gap:12px;width:100%;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:10px 14px;margin-bottom:9px;cursor:pointer;text-align:left}
+        .match-channel:hover{border-color:#ff6b35}
+        .match-channel-logo{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:2px solid #ff6b35;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
+        .match-channel-logo img{width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
+        .match-channel-logo .sport-logo-fallback{font-size:15px}
+        .match-channel-name{flex:1;font-weight:800;font-size:14px;line-height:1.3}
+        .match-channel-play{color:#ffb59d;font-weight:900}
         .fz-cancel{width:100%;background:#232f4a;border:none;color:#fff;border-radius:15px;padding:14px;font-weight:800;cursor:pointer}
         .fz-input{width:100%;background:#0d1526;border:1px solid rgba(255,107,53,.5);border-radius:13px;color:#fff;padding:13px 15px;margin-bottom:11px;font-size:14px;outline:none}
         .fz-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#232f4a;border:1px solid #ff6b35;color:#fff;border-radius:14px;padding:12px 18px;z-index:40000;display:none;max-width:92vw;text-align:center;font-size:13px;font-weight:700}
@@ -2219,6 +2228,40 @@
         syncPromoBannerVisibility(); renderSports();
         document.getElementById('scrollArea').scrollTop=0;
     }
+    function channelLogoHtml(ch){
+        if (ch.logoUrl) {
+            const fb = ch.flag && ch.flag !== '🌍' ? ch.flag : '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
+            return '<img src="'+fzEsc(ch.logoUrl)+'" alt="" loading="lazy" onerror="this.outerHTML=\''+fb.replace(/'/g,"\\'")+'\'">';
+        }
+        if (ch.icon && ch.icon.indexOf('<img') === 0) return ch.icon;
+        if (ch.flag && ch.flag !== '🌍') return ch.flag;
+        return '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
+    }
+    // Match ke liye site par pehle se maujood sports channels, mutaliqa sport wale pehle.
+    // Ye sirf site ke channels hain — ye daawa nahi ke yehi match in par chalega.
+    function matchSportsChannels(m){
+        const keywords={
+            cricket:['cricket','willow','ptv sports','a sports','ten sports','star sports','sony sports','sky sports','fox sports','supersport'],
+            football:['football','soccer','bein','espn','sky sports','tnt sports','dazn','star sports','sony sports'],
+            basketball:['basketball','nba','espn','sky sports','bein'],
+            tennis:['tennis','espn','sky sports','bein','eurosport']
+        };
+        const words=keywords[m.sport]||['sports','espn','sky sports','bein'];
+        const teamWords=(String(m.home||'')+' '+String(m.away||'')).toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
+        return allChannels
+            .filter(c=>String(c.category||'').toLowerCase().includes('sport')&&c.url&&!c.isYtChannel)
+            .map((c,i)=>{
+                const name=String(c.name||'').toLowerCase();
+                let score=0;
+                words.forEach((w,wi)=>{ if(name.includes(w)) score+=100-wi; });
+                teamWords.forEach(w=>{ if(name.includes(w)) score+=40; });
+                if(c.logoUrl) score+=5;
+                return {c:c,i:i,score:score};
+            })
+            .sort((a,b)=>(b.score-a.score)||(a.i-b.i))
+            .slice(0,30)
+            .map(x=>x.c);
+    }
     function renderSports(){
         syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
@@ -2234,18 +2277,7 @@
         let html='<div class="sports-grid">';
         shown.forEach(ch=>{
             const idx=allChannels.indexOf(ch);
-            let logoHtml;
-            if (ch.logoUrl) {
-                const fb = ch.flag && ch.flag !== '🌍' ? ch.flag : '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
-                logoHtml = '<img src="'+fzEsc(ch.logoUrl)+'" alt="" loading="lazy" onerror="this.outerHTML=\''+fb.replace(/'/g,"\\'")+'\'">';
-            } else if (ch.icon && ch.icon.indexOf('<img') === 0) {
-                logoHtml = ch.icon;
-            } else if (ch.flag && ch.flag !== '🌍') {
-                logoHtml = ch.flag;
-            } else {
-                logoHtml = '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
-            }
-            html+='<button class="sport-channel" onclick="playChannelByIndex('+idx+')"><div class="sport-logo">'+logoHtml+'</div><div class="sport-channel-name">'+fzEsc(ch.name)+'</div></button>';
+            html+='<button class="sport-channel" onclick="playChannelByIndex('+idx+')"><div class="sport-logo">'+channelLogoHtml(ch)+'</div><div class="sport-channel-name">'+fzEsc(ch.name)+'</div></button>';
         });
         html+='</div>';
         if(list.length>sportsShown) html+='<button class="load-more-btn" style="display:block;" onclick="sportsShown+=120;renderSports();">⬇ Load More ('+(list.length-sportsShown)+' remaining)</button>';
@@ -2253,6 +2285,7 @@
     }
     window.playChannelByIndex=function(idx){
         const ch=allChannels[idx]; if(!ch) return;
+        const mp=document.getElementById('matchPopup'); if(mp) mp.classList.remove('open');
         if(ch.isYtChannel||String(ch.url).startsWith('ytchannel://')) openYouTubeChannel(ch.ytTarget||String(ch.url).replace('ytchannel://',''),ch.name,false);
         else openPlayer(ch.url,ch.name,ch.urls||[ch.url]);
     };
@@ -2295,8 +2328,22 @@
             });
         }
         if(m.officialUrl) html+='<a class="official-btn" href="'+fzEsc(m.officialUrl)+'" target="_blank" rel="noopener">Official par dekhein ↗</a>';
-        if(!m.servers.length&&!m.officialUrl){
-            html+='<div class="events-empty" style="margin-bottom:12px;">Is match ka stream link yahan available nahi hai.<br>Yahan sirf schedule aur score dikh raha hai.</div>';
+        if(!m.servers||!m.servers.length){
+            html+='<div class="match-note">Is match ka apna stream link abhi nahi laga, is liye yahan sirf schedule aur score hai.<br>Neeche is site ke <b>sports channels</b> hain — match in mein se kisi par ho sakta hai, channel chala kar dekhein.</div>';
+            if(allChannels.length===0){
+                html+='<div class="events-empty" style="margin-bottom:12px;">Channels abhi load ho rahe hain…<br>Thodi dair baad ye match dobara kholein.</div>';
+            } else {
+                const chans=matchSportsChannels(m);
+                if(chans.length===0){
+                    html+='<div class="events-empty" style="margin-bottom:12px;">Sports channels abhi nahi mile.<br>Neeche Categories se channels dekh sakte hain.</div>';
+                } else {
+                    html+='<div class="match-channels-heading">🏆 Sports Channels — tap karke chalayein</div>';
+                    chans.forEach(ch=>{
+                        const idx=allChannels.indexOf(ch);
+                        html+='<button class="match-channel" onclick="playChannelByIndex('+idx+')"><span class="match-channel-logo">'+channelLogoHtml(ch)+'</span><span class="match-channel-name">'+fzEsc(ch.name)+'</span><span class="match-channel-play">▶</span></button>';
+                    });
+                }
+            }
         }
         document.getElementById('matchPopupBody').innerHTML=html;
         document.getElementById('matchPopup').classList.add('open');
