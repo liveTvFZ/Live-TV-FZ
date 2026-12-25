@@ -476,6 +476,103 @@
                 <div class="table-container" id="streamsTableWrapper"></div>
             </div>
 
+            <!-- Live Events Match Manager -->
+            <div class="dash-card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3>🏆 Live Events — Match Manager</h3>
+                    <button class="btn btn-secondary" onclick="toggleSection('matchFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open Trigger</button>
+                </div>
+                <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:8px;">Match ka schedule, team logo aur countdown website par automatic feed se aata hai. Yahan aap apna match add kar sakte hain, ya automatic match ke saath apne server link / official watch link jod sakte hain — bas wohi dono teamon ke naam aur wohi date rakhein, system khud jod dega. Sirf apne ya free/legal links lagayein; official link user ko official jagah le jayega, login bypass nahi hoga.</p>
+                <div id="matchFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
+                    <input type="hidden" id="editMatchIndex" value="-1">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>Tournament</label>
+                            <input type="text" id="matchTournament" placeholder="e.g. PSL, Premier League, World Cup">
+                        </div>
+                        <div class="form-group">
+                            <label>Khel (Sport)</label>
+                            <select id="matchSport">
+                                <option value="cricket">Cricket</option>
+                                <option value="football">Football</option>
+                                <option value="basketball">Basketball</option>
+                                <option value="tennis">Tennis</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>Team 1 Naam</label>
+                            <input type="text" id="matchHome" placeholder="e.g. Mumbai Indians">
+                        </div>
+                        <div class="form-group">
+                            <label>Team 2 Naam</label>
+                            <input type="text" id="matchAway" placeholder="e.g. Chennai Super Kings">
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>Team 1 Logo URL (optional)</label>
+                            <input type="text" id="matchHomeLogo" placeholder="https://.../logo.png">
+                        </div>
+                        <div class="form-group">
+                            <label>Team 2 Logo URL (optional)</label>
+                            <input type="text" id="matchAwayLogo" placeholder="https://.../logo.png">
+                        </div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                        <div class="form-group">
+                            <label>Team 1 Logo Upload (optional)</label>
+                            <input type="file" id="matchHomeLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                        </div>
+                        <div class="form-group">
+                            <label>Team 2 Logo Upload (optional)</label>
+                            <input type="file" id="matchAwayLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>Match Ka Waqt (date + time)</label>
+                        <input type="datetime-local" id="matchStart">
+                    </div>
+                    <div class="form-group">
+                        <label>Official Watch Link (optional — e.g. JioHotstar official page)</label>
+                        <input type="text" id="matchOfficialUrl" placeholder="https://...">
+                    </div>
+                    <div style="font-size:12px; font-weight:700; margin:12px 0 8px;">Server Links (optional — jo bharein ge wohi dikhenge)</div>
+                    <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+                        <div class="form-group"><label>Server 1 Naam</label><input type="text" id="matchServer1Name" value="Server 1 HD"></div>
+                        <div class="form-group"><label>Server 1 Link</label><input type="text" id="matchServer1Url" placeholder="https://.../stream.m3u8"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+                        <div class="form-group"><label>Server 2 Naam</label><input type="text" id="matchServer2Name" value="Server 2 HD"></div>
+                        <div class="form-group"><label>Server 2 Link</label><input type="text" id="matchServer2Url" placeholder="https://.../stream.m3u8"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+                        <div class="form-group"><label>Server 3 Naam</label><input type="text" id="matchServer3Name" value="HD Server"></div>
+                        <div class="form-group"><label>Server 3 Link</label><input type="text" id="matchServer3Url" placeholder="https://.../stream.m3u8"></div>
+                    </div>
+                    <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+                        <div class="form-group"><label>Server 4 Naam</label><input type="text" id="matchServer4Name" value="SD Server"></div>
+                        <div class="form-group"><label>Server 4 Link</label><input type="text" id="matchServer4Url" placeholder="https://.../stream.m3u8"></div>
+                    </div>
+                    <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:6px;">
+                        <input type="checkbox" id="matchEnabled" checked style="width:16px; height:16px; accent-color:var(--accent);">
+                        <label for="matchEnabled" style="margin:0; color:var(--text-main); cursor:pointer; text-transform:none; font-size:11px;">Ye match website par dikhayein</label>
+                    </div>
+                    <div style="display:flex; gap:8px; margin-top:10px;">
+                        <button class="btn" onclick="saveMatch()">Save Match</button>
+                        <button class="btn btn-secondary" onclick="closeMatchForm()">Cancel</button>
+                    </div>
+                    <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:10px;">Save karne ke baad upar wale <b>Publish</b> section se publish karein, tabhi match sab visitors ko dikhega.</p>
+                </div>
+                <div class="form-group search-box">
+                    <label>🔎 Matches Search Karein</label>
+                    <input type="text" id="matchSearch" placeholder="Team ya tournament likhein..." oninput="loadMatches()">
+                </div>
+                <div class="table-container" id="matchesTableWrapper"></div>
+            </div>
+
             <!-- 3. Social & Facebook Links Manager -->
             <div class="dash-card">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
@@ -598,7 +695,7 @@
             };
             reader.readAsDataURL(file);
         }
-        const PUBLISH_KEYS = ['fz_yt_channels','fz_custom_streams','fz_social_links','fz_affiliate_links','fz_promo_banners','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color'];
+        const PUBLISH_KEYS = ['fz_matches','fz_yt_channels','fz_custom_streams','fz_social_links','fz_affiliate_links','fz_promo_banners','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color'];
         function markAdminDirty() {
             try { localStorage.setItem('fz_admin_dirty_at', new Date().toISOString()); } catch(e) {}
             updatePublishStatus();
@@ -719,6 +816,7 @@
         });
 
         const ADMIN_PRESET_THEMES = [
+            { id: 'fzorange', name: 'Live TV FZ Orange (Naya Design)', accent: '#ff6b35', bgDark: '#0b1220', panel: '#172033', text: '#ffffff' },
             { id: 'emerald', name: '1. Emerald Liquid Glass', accent: '#00ff88', bgDark: '#020806', panel: '#0a1e18', text: '#ffffff' },
             { id: 'gold', name: '2. Royal Gold & Black', accent: '#ffc828', bgDark: '#070501', panel: '#1c1506', text: '#fffbeb' },
             { id: 'ocean', name: '3. Ocean Cyber Blue', accent: '#00d4ff', bgDark: '#020812', panel: '#08182e', text: '#f0f9ff' },
@@ -756,11 +854,11 @@
         function populateThemeDropdown() {
             const sel = document.getElementById('themeSelectDropdown');
             if (!sel) return;
-            const currentTheme = localStorage.getItem('fz_theme') || 'emerald';
+            const currentTheme = localStorage.getItem('fz_theme') || 'fzorange';
             const customList = getCustomThemes();
 
             let html = '';
-            ADMIN_PRESET_THEMES.filter(t => ['emerald','gold','ocean'].includes(t.id) || t.id === currentTheme).forEach(t => {
+            ADMIN_PRESET_THEMES.filter(t => ['fzorange','emerald','gold','ocean'].includes(t.id) || t.id === currentTheme).forEach(t => {
                 const selectedAttr = (currentTheme === t.id) ? ' selected' : '';
                 html += `<option value="${escAdmin(t.id)}"${selectedAttr}>${escAdmin(t.name.replace(/^\d+\.\s*/, ''))}</option>`;
             });
@@ -772,7 +870,7 @@
         }
 
         function applyAdminThemeSync() {
-            const key = localStorage.getItem('fz_theme') || 'emerald';
+            const key = localStorage.getItem('fz_theme') || 'fzorange';
             let tObj = ADMIN_PRESET_THEMES.find(t => t.id === key);
             if (!tObj) {
                 const found = getCustomThemes().find(t => t.id === key || t.name === key);
@@ -899,10 +997,132 @@
             alert('Default ZubiFacts Creations banner restored.');
         }
 
+
+        // --- Live Events Match Manager ---
+        function getMatches() {
+            try { const list = JSON.parse(localStorage.getItem('fz_matches')) || []; return Array.isArray(list) ? list : []; }
+            catch(e) { return []; }
+        }
+        function closeMatchForm() {
+            document.getElementById('matchFormContainer').classList.add('hidden');
+            document.getElementById('editMatchIndex').value = '-1';
+            ['matchTournament','matchHome','matchAway','matchHomeLogo','matchAwayLogo','matchStart','matchOfficialUrl',
+             'matchServer1Url','matchServer2Url','matchServer3Url','matchServer4Url'].forEach(id => { document.getElementById(id).value = ''; });
+            document.getElementById('matchServer1Name').value = 'Server 1 HD';
+            document.getElementById('matchServer2Name').value = 'Server 2 HD';
+            document.getElementById('matchServer3Name').value = 'HD Server';
+            document.getElementById('matchServer4Name').value = 'SD Server';
+            document.getElementById('matchSport').value = 'cricket';
+            document.getElementById('matchEnabled').checked = true;
+            document.getElementById('matchHomeLogoFile').value = '';
+            document.getElementById('matchAwayLogoFile').value = '';
+        }
+        function saveMatch() {
+            const home = document.getElementById('matchHome').value.trim();
+            const away = document.getElementById('matchAway').value.trim();
+            const start = document.getElementById('matchStart').value;
+            if (!home || !away) { alert('Dono teamon ke naam likhein Sir.'); return; }
+            if (!start) { alert('Match ka waqt (date + time) chunein Sir.'); return; }
+            const officialUrl = document.getElementById('matchOfficialUrl').value.trim();
+            if (officialUrl && !/^https?:\/\//i.test(officialUrl)) { alert('Official link https:// se shuru hona chahiye Sir.'); return; }
+            const servers = [];
+            for (let i = 1; i <= 4; i++) {
+                const url = document.getElementById('matchServer' + i + 'Url').value.trim();
+                const name = document.getElementById('matchServer' + i + 'Name').value.trim() || ('Server ' + i);
+                if (url && !/^https?:\/\//i.test(url)) { alert(name + ' ka link https:// se shuru hona chahiye Sir.'); return; }
+                if (url) servers.push({ name: name, url: url });
+            }
+            const finish = (homeLogo, awayLogo) => {
+                const list = getMatches();
+                const idx = parseInt(document.getElementById('editMatchIndex').value, 10);
+                const item = {
+                    id: (idx > -1 && list[idx] && list[idx].id) ? list[idx].id : ('m' + Date.now()),
+                    tournament: document.getElementById('matchTournament').value.trim() || 'Live Event',
+                    sport: document.getElementById('matchSport').value,
+                    home: home, away: away,
+                    homeLogo: safeAdminUrl(homeLogo), awayLogo: safeAdminUrl(awayLogo),
+                    start: new Date(start).toISOString(),
+                    officialUrl: officialUrl,
+                    servers: servers,
+                    enabled: document.getElementById('matchEnabled').checked
+                };
+                if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
+                localStorage.setItem('fz_matches', JSON.stringify(list));
+                closeMatchForm();
+                loadMatches();
+                alert('Match save ho gaya Sir! Sab visitors ko dikhane ke liye upar Publish section se publish karein.');
+            };
+            const homeFile = document.getElementById('matchHomeLogoFile').files[0];
+            const awayFile = document.getElementById('matchAwayLogoFile').files[0];
+            const homeLogoUrl = document.getElementById('matchHomeLogo').value.trim();
+            const awayLogoUrl = document.getElementById('matchAwayLogo').value.trim();
+            const withAway = (homeLogo) => {
+                if (awayFile) readImageResized(awayFile, 240, 240, (data) => finish(homeLogo, data));
+                else finish(homeLogo, awayLogoUrl);
+            };
+            if (homeFile) readImageResized(homeFile, 240, 240, withAway);
+            else withAway(homeLogoUrl);
+        }
+        function loadMatches() {
+            const wrapper = document.getElementById('matchesTableWrapper');
+            if (!wrapper) return;
+            const q = (document.getElementById('matchSearch').value || '').toLowerCase().trim();
+            const list = getMatches();
+            const rows = list.map((m, i) => ({ m, i })).filter(({m}) =>
+                !q || ((m.home||'') + ' ' + (m.away||'') + ' ' + (m.tournament||'')).toLowerCase().includes(q));
+            if (!rows.length) {
+                wrapper.innerHTML = '<p style="font-size:12px; color:var(--text-muted); padding:10px 0;">Abhi koi match add nahi kiya. Upar "+ Open Trigger" se match add karein Sir.</p>';
+                return;
+            }
+            let html = '<table><thead><tr><th>Match</th><th>Waqt</th><th>Links</th><th>Action</th></tr></thead><tbody>';
+            rows.forEach(({m, i}) => {
+                const when = m.start ? new Date(m.start).toLocaleString() : '-';
+                const links = ((m.servers && m.servers.length) ? m.servers.length + ' server' : 'koi server nahi') + (m.officialUrl ? ' + official' : '');
+                html += '<tr><td><b>' + escAdmin(m.home) + ' vs ' + escAdmin(m.away) + '</b><br><span style="color:var(--text-muted); font-size:11px;">' + escAdmin(m.tournament || '') + ' • ' + escAdmin(m.sport || '') + (m.enabled === false ? ' • band hai' : '') + '</span></td>'
+                    + '<td>' + escAdmin(when) + '</td><td>' + escAdmin(links) + '</td>'
+                    + '<td style="white-space:nowrap;"><button class="btn btn-secondary" style="padding:5px 10px; font-size:11px;" onclick="editMatch(' + i + ')">Edit</button> '
+                    + '<button class="btn btn-secondary" style="padding:5px 10px; font-size:11px;" onclick="deleteMatch(' + i + ')">Delete</button></td></tr>';
+            });
+            html += '</tbody></table>';
+            wrapper.innerHTML = html;
+        }
+        function editMatch(i) {
+            const m = getMatches()[i]; if (!m) return;
+            document.getElementById('matchFormContainer').classList.remove('hidden');
+            document.getElementById('editMatchIndex').value = String(i);
+            document.getElementById('matchTournament').value = m.tournament || '';
+            document.getElementById('matchSport').value = m.sport || 'cricket';
+            document.getElementById('matchHome').value = m.home || '';
+            document.getElementById('matchAway').value = m.away || '';
+            document.getElementById('matchHomeLogo').value = (m.homeLogo && /^https?:\/\//i.test(m.homeLogo)) ? m.homeLogo : '';
+            document.getElementById('matchAwayLogo').value = (m.awayLogo && /^https?:\/\//i.test(m.awayLogo)) ? m.awayLogo : '';
+            if (m.start) {
+                const d = new Date(m.start);
+                const pad = n => String(n).padStart(2, '0');
+                document.getElementById('matchStart').value = d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+            }
+            document.getElementById('matchOfficialUrl').value = m.officialUrl || '';
+            const servers = Array.isArray(m.servers) ? m.servers : [];
+            for (let j = 1; j <= 4; j++) {
+                document.getElementById('matchServer' + j + 'Name').value = (servers[j-1] && servers[j-1].name) || ['Server 1 HD','Server 2 HD','HD Server','SD Server'][j-1];
+                document.getElementById('matchServer' + j + 'Url').value = (servers[j-1] && servers[j-1].url) || '';
+            }
+            document.getElementById('matchEnabled').checked = m.enabled !== false;
+            document.getElementById('matchFormContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        function deleteMatch(i) {
+            const list = getMatches();
+            if (!list[i]) return;
+            if (!confirm('Ye match delete kar dein Sir?')) return;
+            list.splice(i, 1);
+            localStorage.setItem('fz_matches', JSON.stringify(list));
+            loadMatches();
+        }
+
         // --- GitHub Live Sync config.json Export / Copy / Import ---
         function buildConfigJsonPayload() {
             const keys = [
-                'fz_yt_channels', 'fz_custom_streams', 'fz_social_links', 'fz_affiliate_links',
+                'fz_matches', 'fz_yt_channels', 'fz_custom_streams', 'fz_social_links', 'fz_affiliate_links',
                 'fz_promo_banners', 'fz_theme', 'fz_custom_themes', 'fz_ticker_text', 'fz_ticker_color',
                 'fz_announcement_text', 'fz_announcement_color', 'fz_greeting_title', 'fz_greeting_powered',
                 'fz_greeting_title_color', 'fz_greeting_powered_color', 'fz_welcome_enabled',
@@ -1013,6 +1233,7 @@
             loadAffiliateLinks();
             loadSocialLinks();
             loadStreams();
+            loadMatches();
             loadYtChannels();
             loadPromoBannersTable();
             applyAdminThemeSync();
