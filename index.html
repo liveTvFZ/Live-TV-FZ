@@ -477,8 +477,9 @@
         .sport-chip small{display:block;font-size:10px;font-weight:700;margin-top:2px}
         .sport-chip.active{border-color:#ff6b35;background:#232f4a}
         .sport-chip .chip-count{position:absolute;top:-6px;right:-4px;background:#ff3b30;color:#fff;border-radius:999px;min-width:24px;height:24px;line-height:24px;font-size:11px;font-weight:800;padding:0 5px}
-        .status-filters{display:flex;gap:9px;flex-wrap:wrap;margin:2px 0 14px}
-        .status-btn{border:1px solid rgba(255,107,53,.65);background:#172033;color:#fff;border-radius:13px;padding:10px 16px;font-weight:700;cursor:pointer}
+        .status-filters{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:2px 0 14px;padding-bottom:2px}
+        .status-filters::-webkit-scrollbar{display:none}
+        .status-btn{flex:1 1 0;white-space:nowrap;border:1px solid rgba(255,107,53,.65);background:#172033;color:#fff;border-radius:13px;padding:9px 6px;font-size:13px;font-weight:700;cursor:pointer}
         .status-btn.active{background:rgba(255,59,48,.22);border-color:#ff6b35}
         .events-list{display:flex;flex-direction:column;gap:14px;max-width:920px;margin:0 auto}
         .match-card{background:#172033;border:1px solid rgba(255,107,53,.65);border-radius:20px;padding:16px 18px 14px;cursor:pointer}
@@ -505,7 +506,8 @@
         .sports-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:16px}
         .sport-channel{background:transparent;border:none;color:#fff;cursor:pointer;text-align:center;padding:0}
         .sport-logo{width:104px;height:104px;margin:0 auto;border-radius:50%;border:2px solid #ff6b35;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:38px}
-        .sport-logo img{width:100%;height:100%;object-fit:contain;padding:8px}
+        .sport-logo img{width:100%;height:100%;object-fit:contain;padding:8px;box-sizing:border-box}
+        .sport-logo-fallback{font-size:26px;font-weight:900;color:#e64a19}
         .sport-channel-name{margin-top:8px;font-size:12px;font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
         /* Categories groups */
         .group-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:13px;margin-bottom:22px}
@@ -531,7 +533,7 @@
         .fz-cancel{width:100%;background:#232f4a;border:none;color:#fff;border-radius:15px;padding:14px;font-weight:800;cursor:pointer}
         .fz-input{width:100%;background:#0d1526;border:1px solid rgba(255,107,53,.5);border-radius:13px;color:#fff;padding:13px 15px;margin-bottom:11px;font-size:14px;outline:none}
         .fz-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#232f4a;border:1px solid #ff6b35;color:#fff;border-radius:14px;padding:12px 18px;z-index:40000;display:none;max-width:92vw;text-align:center;font-size:13px;font-weight:700}
-        @media(max-width:768px){.match-teams{grid-template-columns:1fr auto 1fr}.match-team img,.team-fallback{width:44px;height:44px}.match-team{font-size:13px;gap:8px}.match-mid{min-width:82px}.sport-logo{width:88px;height:88px}.sports-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.header-logo-title{font-size:18px}.header-icon-btn{width:34px}}
+        @media(max-width:768px){.status-filters{gap:6px}.status-btn{padding:8px 3px;font-size:12px}.match-teams{grid-template-columns:1fr auto 1fr}.match-team img,.team-fallback{width:44px;height:44px}.match-team{font-size:13px;gap:8px}.match-mid{min-width:82px}.sport-logo{width:88px;height:88px}.sports-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.header-logo-title{font-size:18px}.header-icon-btn{width:34px}}
     </style>
 </head>
 <body>
@@ -636,7 +638,7 @@
             </div>
 
             <div class="content-scroll" id="scrollArea">
-                <div class="top-bar">
+                <div class="top-bar" id="searchTopBar" style="display:none;">
                     <div class="search-box-wrapper">
                         <span class="search-icon-abs">🔍</span>
                         <input type="text" id="searchInput" class="search-box" placeholder="Search all global channels..." onkeyup="searchChannels()">
@@ -1228,6 +1230,7 @@
 
     function openCategoriesTab(btn) {
         currentView = 'categories';
+        syncSearchBarVisibility();
         setActiveNavByView('categories');
         syncPromoBannerVisibility();
         renderCategories();
@@ -1352,6 +1355,11 @@
             let featuredCustom = [...formattedYtChannels.filter(c => c.featured), ...formattedCustom.filter(c => c.featured)];
             let normalCustom = [...formattedYtChannels.filter(c => !c.featured), ...formattedCustom.filter(c => !c.featured)];
 
+            // Logos channels.json mein nahi hote; iptv-org ki alag logos.json file mein hote hain.
+            // Is liye pehle channels dikha dete hain, logos aate hi icon update kar dete hain.
+            const logosPromise = fetch('https://iptv-org.github.io/api/logos.json')
+                .then(r => r.ok ? r.json() : [])
+                .catch(() => []);
             const [chRes, stRes] = await Promise.all([
                 fetch('https://iptv-org.github.io/api/channels.json'),
                 fetch('https://iptv-org.github.io/api/streams.json')
@@ -1369,9 +1377,6 @@
                     let cat = (ch.categories && ch.categories.length > 0) ? ch.categories[0].toLowerCase() : "general";
                     const urls = [...new Set(streamMap[ch.id])];
                     const flag = getCountryFlag(countryCode);
-                    const logo = (ch.logo && /^https?:\/\//i.test(ch.logo))
-                        ? `<img src="${ch.logo.replace(/"/g, '&quot;')}" alt="" loading="lazy" onerror="this.outerHTML='${flag}'">`
-                        : flag;
                     return {
                         id: ch.id,
                         name: ch.name || "Unknown Channel",
@@ -1379,11 +1384,38 @@
                         urls: urls,
                         category: cat,
                         country: countryCode,
-                        icon: logo
+                        flag: flag,
+                        logoUrl: '',
+                        icon: flag
                     };
                 });
 
             allChannels = [...featuredCustom, ...normalCustom, ...globalChannels];
+            logosPromise.then(logos => {
+                if (!Array.isArray(logos) || !logos.length) return;
+                const logoMap = {};
+                logos.forEach(l => {
+                    if (!l || !l.channel || !l.url || !/^https?:\/\//i.test(l.url)) return;
+                    const score = (l.in_use ? 2 : 0) + (!l.feed ? 1 : 0);
+                    if (!logoMap[l.channel] || score > logoMap[l.channel].score) {
+                        logoMap[l.channel] = { url: l.url, score: score };
+                    }
+                });
+                let changed = false;
+                globalChannels.forEach(ch => {
+                    const hit = logoMap[ch.id];
+                    if (hit) {
+                        ch.logoUrl = hit.url;
+                        ch.icon = `<img src="${hit.url.replace(/"/g, '&quot;')}" alt="" loading="lazy" onerror="this.outerHTML='${ch.flag}'">`;
+                        changed = true;
+                    }
+                });
+                if (!changed) return;
+                if (currentView === 'sports') { renderSports(); }
+                else if (currentView === 'categories') { renderCategories(); }
+                else if (currentView === 'favorites') { resetAndRender(favorites); }
+                else if (currentView === 'channels') { resetAndRender(currentList); }
+            }).catch(() => {});
             if (currentView === 'events') { renderEvents(); }
             else if (currentView === 'sports') { renderSports(); }
             else if (currentView === 'categories') { renderCategories(); }
@@ -1724,6 +1756,7 @@
             banner.classList.remove('player-open');
         }
         currentView = 'channels';
+        syncSearchBarVisibility();
         document.getElementById('pageTitle').innerText = "🌍 All Global Channels";
         resetAndRender(currentList);
     }
@@ -1741,6 +1774,7 @@
 
     function setCategory(cat, element) {
         currentView = 'channels';
+        syncSearchBarVisibility();
         updateMenu(element);
         const bannerEl = document.getElementById('promoBannerCard');
         if (cat === 'social' && bannerEl) {
@@ -1763,6 +1797,7 @@
 
     function setCountry(code, element) {
         currentView = 'channels';
+        syncSearchBarVisibility();
         updateMenu(element);
         const banner = document.getElementById('promoBannerCard');
         if(banner) banner.classList.remove('player-open');
@@ -1774,6 +1809,7 @@
 
     function showFavorites(element) {
         currentView = 'favorites';
+        syncSearchBarVisibility();
         updateMenu(element);
         const banner = document.getElementById('promoBannerCard');
         if(banner) banner.classList.add('player-open');
@@ -1802,6 +1838,18 @@
         document.getElementById('sidebarOverlay').classList.toggle('active');
     }
 
+    function syncSearchBarVisibility() {
+        const bar = document.getElementById('searchTopBar');
+        if (!bar) return;
+        // Home (Live Events) par search bar nahi dikhegi (Sir ki hidayat);
+        // Sports / Categories / All Channels / Favorites mein search waisa hi chalega.
+        bar.style.display = (currentView === 'events') ? 'none' : '';
+    }
+    function fzInitials(name) {
+        const parts = String(name || '?').replace(/^★\s*/, '').trim().split(/\s+/).filter(Boolean);
+        if (!parts.length) return '?';
+        return (parts[0].charAt(0) + (parts[1] ? parts[1].charAt(0) : '')).toUpperCase();
+    }
     function syncPromoBannerVisibility() {
         const banner = document.getElementById('promoBannerCard');
         const playerSection = document.getElementById('tvPlayerSection');
@@ -2193,6 +2241,7 @@
     }
 
     function renderEvents(){
+        syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
         if(!container) return;
         document.getElementById('pageTitle').innerText='Live Events';
@@ -2230,6 +2279,8 @@
     }
     function openLiveEvents(btn){
         currentView='events'; setActiveNavByView('events');
+        const si=document.getElementById('searchInput'); if(si) si.value='';
+        syncSearchBarVisibility();
         syncPromoBannerVisibility();
         renderEvents();
         loadEvents(false);
@@ -2241,6 +2292,7 @@
         document.getElementById('scrollArea').scrollTop=0;
     }
     function renderSports(){
+        syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
         document.getElementById('pageTitle').innerText='Sports';
         document.getElementById('loadMoreBtn').style.display='none';
@@ -2254,7 +2306,18 @@
         let html='<div class="sports-grid">';
         shown.forEach(ch=>{
             const idx=allChannels.indexOf(ch);
-            html+='<button class="sport-channel" onclick="playChannelByIndex('+idx+')"><div class="sport-logo">'+(ch.icon||'🏆')+'</div><div class="sport-channel-name">'+fzEsc(ch.name)+'</div></button>';
+            let logoHtml;
+            if (ch.logoUrl) {
+                const fb = ch.flag && ch.flag !== '🌍' ? ch.flag : '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
+                logoHtml = '<img src="'+fzEsc(ch.logoUrl)+'" alt="" loading="lazy" onerror="this.outerHTML=\''+fb.replace(/'/g,"\\'")+'\'">';
+            } else if (ch.icon && ch.icon.indexOf('<img') === 0) {
+                logoHtml = ch.icon;
+            } else if (ch.flag && ch.flag !== '🌍') {
+                logoHtml = ch.flag;
+            } else {
+                logoHtml = '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
+            }
+            html+='<button class="sport-channel" onclick="playChannelByIndex('+idx+')"><div class="sport-logo">'+logoHtml+'</div><div class="sport-channel-name">'+fzEsc(ch.name)+'</div></button>';
         });
         html+='</div>';
         if(list.length>sportsShown) html+='<button class="load-more-btn" style="display:block;" onclick="sportsShown+=120;renderSports();">⬇ Load More ('+(list.length-sportsShown)+' remaining)</button>';
@@ -2267,6 +2330,7 @@
     };
 
     function renderCategories(){
+        syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
         document.getElementById('pageTitle').innerText='Categories';
         document.getElementById('totalCountBadge').innerText=allChannels.length?allChannels.length+' Channels':'Loading...';
@@ -2373,6 +2437,8 @@
         showFzToast(ann||tick||'Live TV FZ mein khush aamdeed');
     };
     window.focusSearch=function(){
+        if(currentView==='events'){ setCategory('all',null); }
+        syncSearchBarVisibility();
         const input=document.getElementById('searchInput');
         input.scrollIntoView({behavior:'smooth',block:'center'});
         setTimeout(()=>input.focus(),350);
