@@ -1,4 +1,4 @@
-const CACHE_NAME = 'live-tv-fz-v28';
+const CACHE_NAME = 'live-tv-fz-v29';
 const CORE_ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', (event) => {
