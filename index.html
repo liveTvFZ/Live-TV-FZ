@@ -784,7 +784,12 @@
         .nav-item svg{width:20px;height:20px}
         .menu-item{padding:10px 13px;font-size:13px}
         .brand{padding:15px;font-size:17px}
-</style>
+
+        .events-more-btn{display:block;width:100%;margin:12px 0 4px;padding:11px;border-radius:999px;border:1px solid rgba(59,130,246,.5);background:#0a1a3a;color:#dbeafe;font-size:13px;font-weight:800;cursor:pointer}
+        .trending-placeholder{opacity:.55;pointer-events:none}
+        .card{content-visibility:auto;contain-intrinsic-size:auto 64px}
+        @media(max-width:820px){.ticker-text{animation-duration:45s}}
+    </style>
 </head>
 <body>
 
@@ -818,7 +823,7 @@
                 <div class="menu-title">Tools</div>
                 <div class="menu-item" onclick="openNetworkStream()">🌐 Network Stream</div>
                 <div class="menu-item" onclick="shareApp()">↗ Share</div>
-                <div class="menu-item" onclick="refreshApp()">⟳ Refresh / Update</div>
+                <div class="menu-item" onclick="goHomeRefresh()">🏠 Home</div>
                 <a class="menu-item" href="app.html" style="text-decoration:none;">📱 Download App</a>
                 <div class="menu-item" onclick="openAboutModal()">ℹ️ About Application</div>
                 <div class="menu-item" onclick="openPrivacyModal()">🔒 Privacy Policy</div>
@@ -839,7 +844,7 @@
                 <div class="header-actions">
                     <button class="header-icon-btn" onclick="showNotice()" title="Notice">🔔</button>
                     <button class="header-icon-btn" onclick="openFavoritesTab(this)" title="Favorites">⭐</button>
-                    <button class="header-icon-btn" onclick="refreshApp()" title="Refresh">⟳</button>
+                    <button class="header-icon-btn" onclick="goHomeRefresh()" title="Home">🏠</button>
                     <button class="header-icon-btn" onclick="focusSearch()" title="Search">🔍</button>
                     <a href="admin.html" class="header-icon-btn" title="Admin Panel">🔒</a>
                 </div>
@@ -1426,8 +1431,8 @@
         loadCommunityLinks();
         renderEvents();
         loadEvents(false);
-        loadChannels();
-        syncRemoteConfigJson().then(function(){ syncBackendData(); });
+        scheduleLoadChannels();
+        setTimeout(function(){ syncRemoteConfigJson().then(function(){ syncBackendData(); }); },1500);
     });
 
     function loadCommunityLinks() {
@@ -1534,7 +1539,43 @@
 
     const YT_SVG_ICON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ff0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`;
 
+    let globalChannelsCache=null, channelsLoading=false, channelsReloadQueued=false, logosLoadStarted=false;
+    function scheduleLoadChannels(){
+        const run=()=>loadChannels();
+        if('requestIdleCallback' in window) requestIdleCallback(run,{timeout:2500});
+        else setTimeout(run,900);
+    }
+    function scheduleLogosLoad(globalChannels){
+        if(logosLoadStarted) return; logosLoadStarted=true;
+        setTimeout(()=>{
+            fetch('https://iptv-org.github.io/api/logos.json')
+                .then(r => r.ok ? r.json() : [])
+                .then(logos => {
+                    if (!Array.isArray(logos) || !logos.length) return;
+                    const logoMap = {};
+                    logos.forEach(l => {
+                        if (!l || !l.channel || !l.url || !/^https?:\/\//i.test(l.url)) return;
+                        const score = (l.in_use ? 2 : 0) + (!l.feed ? 1 : 0);
+                        if (!logoMap[l.channel] || score > logoMap[l.channel].score) logoMap[l.channel] = { url: l.url, score: score };
+                    });
+                    let changed = false;
+                    globalChannels.forEach(ch => {
+                        const hit = logoMap[ch.id];
+                        if (hit) { ch.logoUrl = hit.url; ch.icon = `<img src="${hit.url.replace(/"/g, '&quot;')}" alt="" loading="lazy" onerror="this.outerHTML='${ch.flag}'">`; changed = true; }
+                    });
+                    if (!changed) return;
+                    window.__fzLogosReady=true;
+                    if (currentView === 'events') { renderEvents(); }
+                    else if (currentView === 'sports') { renderSports(); }
+                    else if (currentView === 'categories') { renderCategories(); }
+                    else if (currentView === 'favorites') { resetAndRender(favorites); }
+                    else if (currentView === 'channels') { resetAndRender(currentList); }
+                }).catch(() => {});
+        },2500);
+    }
     async function loadChannels() {
+        if(channelsLoading){ channelsReloadQueued=true; return; }
+        channelsLoading=true;
         try {
             let customStreams = [];
             try { customStreams = JSON.parse(localStorage.getItem('fz_custom_streams')) || []; } catch(e) { customStreams = []; }
@@ -1601,68 +1642,34 @@
             let featuredCustom = [...formattedYtChannels.filter(c => c.featured), ...formattedCustom.filter(c => c.featured)];
             let normalCustom = [...formattedYtChannels.filter(c => !c.featured), ...formattedCustom.filter(c => !c.featured)];
 
-            // Logos channels.json mein nahi hote; iptv-org ki alag logos.json file mein hote hain.
-            // Is liye pehle channels dikha dete hain, logos aate hi icon update kar dete hain.
-            const logosPromise = fetch('https://iptv-org.github.io/api/logos.json')
-                .then(r => r.ok ? r.json() : [])
-                .catch(() => []);
-            const [chRes, stRes] = await Promise.all([
-                fetch('https://iptv-org.github.io/api/channels.json'),
-                fetch('https://iptv-org.github.io/api/streams.json')
-            ]);
-            const data = await chRes.json();
-            const streamsData = await stRes.json();
-
-            const streamMap = {};
-            streamsData.forEach(s => { if (s.url && s.channel) { (streamMap[s.channel] = streamMap[s.channel] || []).push(s.url); } });
-
-            let globalChannels = data
-                .filter(ch => streamMap[ch.id]) 
-                .map(ch => {
-                    let countryCode = (ch.country) ? ch.country.toLowerCase() : "global";
-                    let cat = (ch.categories && ch.categories.length > 0) ? ch.categories[0].toLowerCase() : "general";
-                    const urls = [...new Set(streamMap[ch.id])];
-                    const flag = getCountryFlag(countryCode);
-                    return {
-                        id: ch.id,
-                        name: ch.name || "Unknown Channel",
-                        url: urls[0],
-                        urls: urls,
-                        category: cat,
-                        country: countryCode,
-                        flag: flag,
-                        logoUrl: '',
-                        icon: flag
-                    };
-                });
-
+            // Badi files (channels+streams) sirf pehli baar load hon, phir memory cache se —
+            // baar-baar 16MB parse karne se phone hang hota tha. Logos sab se baad mein.
+            let globalChannels;
+            if(globalChannelsCache){
+                globalChannels=globalChannelsCache;
+            }else{
+                const [chRes, stRes] = await Promise.all([
+                    fetch('https://iptv-org.github.io/api/channels.json'),
+                    fetch('https://iptv-org.github.io/api/streams.json')
+                ]);
+                const data = await chRes.json();
+                const streamsData = await stRes.json();
+                const streamMap = {};
+                streamsData.forEach(st => { if (st.url && st.channel) { (streamMap[st.channel] = streamMap[st.channel] || []).push(st.url); } });
+                globalChannels = data
+                    .filter(ch => streamMap[ch.id])
+                    .map(ch => {
+                        let countryCode = (ch.country) ? ch.country.toLowerCase() : "global";
+                        let cat = (ch.categories && ch.categories.length > 0) ? ch.categories[0].toLowerCase() : "general";
+                        const urls = [...new Set(streamMap[ch.id])];
+                        const flag = getCountryFlag(countryCode);
+                        return { id: ch.id, name: ch.name || "Unknown Channel", url: urls[0], urls: urls, category: cat, country: countryCode, flag: flag, logoUrl: '', icon: flag };
+                    });
+                globalChannelsCache=globalChannels;
+            }
             allChannels = [...featuredCustom, ...normalCustom, ...globalChannels];
             if(window.FzBackend&&backendOverrides.length){ try{ allChannels=FzBackend.applyChannelOverrides(allChannels,backendOverrides); }catch(e){} }
-            logosPromise.then(logos => {
-                if (!Array.isArray(logos) || !logos.length) return;
-                const logoMap = {};
-                logos.forEach(l => {
-                    if (!l || !l.channel || !l.url || !/^https?:\/\//i.test(l.url)) return;
-                    const score = (l.in_use ? 2 : 0) + (!l.feed ? 1 : 0);
-                    if (!logoMap[l.channel] || score > logoMap[l.channel].score) {
-                        logoMap[l.channel] = { url: l.url, score: score };
-                    }
-                });
-                let changed = false;
-                globalChannels.forEach(ch => {
-                    const hit = logoMap[ch.id];
-                    if (hit) {
-                        ch.logoUrl = hit.url;
-                        ch.icon = `<img src="${hit.url.replace(/"/g, '&quot;')}" alt="" loading="lazy" onerror="this.outerHTML='${ch.flag}'">`;
-                        changed = true;
-                    }
-                });
-                if (!changed) return;
-                if (currentView === 'sports') { renderSports(); }
-                else if (currentView === 'categories') { renderCategories(); }
-                else if (currentView === 'favorites') { resetAndRender(favorites); }
-                else if (currentView === 'channels') { resetAndRender(currentList); }
-            }).catch(() => {});
+            scheduleLogosLoad(globalChannels);
             if (currentView === 'events') { renderEvents(); }
             else if (currentView === 'sports') { renderSports(); }
             else if (currentView === 'categories') { renderCategories(); }
@@ -1673,6 +1680,8 @@
             else if (currentView === 'categories') { renderCategories(); }
             else if (currentView !== 'events') { const grid = document.getElementById('channelGrid'); if(grid) grid.innerHTML = `<div style="color:#ff5252; padding:20px;">Failed to connect. Check internet.</div>`; }
         }
+        channelsLoading=false;
+        if(channelsReloadQueued){ channelsReloadQueued=false; loadChannels(); }
     }
 
     function getCountryFlag(countryCode) {
@@ -2576,8 +2585,15 @@
     }
 
 
+    let trendingCacheKey='', trendingCacheHtml='';
     function trendingNewsHtml(){
-        if(!allChannels.length) return '';
+        if(!allChannels.length){
+            let ph='<div class="trending-heading">Trending News</div><div class="grid trending-grid">';
+            for(let i=0;i<6;i++) ph+='<button class="card trending-placeholder"><span class="card-left"><span class="card-icon">📰</span><span class="card-info"><span class="card-name">News</span></span></span></button>';
+            return ph+'</div>';
+        }
+        const cacheKey=allChannels.length+':'+(window.__fzLogosReady?'1':'0');
+        if(trendingCacheKey===cacheKey) return trendingCacheHtml;
         const known=['geo news','ary news','samaa','dunya news','aaj news','express news','92 news','hum news','bol news','aaj tak','india tv','abp news','ndtv','bbc news','cnn','al jazeera','sky news','france 24','dw news'];
         const seen=new Set(), scored=[];
         allChannels.forEach((c,i)=>{
@@ -2591,14 +2607,20 @@
             scored.push({c:c,i:i,score:score});
         });
         const list=scored.sort((a,b)=>(b.score-a.score)||(a.i-b.i)).slice(0,12);
-        if(!list.length) return '';
+        if(!list.length){ trendingCacheKey=cacheKey; trendingCacheHtml=''; return ''; }
         let html='<div class="trending-heading">Trending News</div><div class="grid trending-grid">';
         list.forEach(x=>{
             html+='<button class="card" onclick="playChannelByIndex('+x.i+')"><span class="card-left"><span class="card-icon">'+channelLogoHtml(x.c)+'</span><span class="card-info"><span class="card-name">'+fzEsc(x.c.name)+'</span></span></span><span class="card-right"><span class="play-btn">▶ Play</span></span></button>';
         });
-        return html+'</div>';
+        trendingCacheKey=cacheKey; trendingCacheHtml=html+'</div>'; return trendingCacheHtml;
     }
 
+    let eventsShown=12;
+    window.showMoreEvents=function(){
+        eventsShown+=12;
+        const sc=document.getElementById('scrollArea'); const top=sc?sc.scrollTop:0;
+        renderEvents(); if(sc) sc.scrollTop=top;
+    };
     function renderEvents(){
         syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
@@ -2623,14 +2645,15 @@
         else if(list.length===0){
             html+='<div class="events-empty">Is filter mein abhi koi match nahi hai.</div>';
         }else{
-            html+='<div class="events-list">'+list.map(matchCardHtml).join('')+'</div>';
+            html+='<div class="events-list">'+list.slice(0,eventsShown).map(matchCardHtml).join('')+'</div>';
         }
         html+=trendingNewsHtml();
+        if(list.length>eventsShown) html+='<button class="events-more-btn" onclick="showMoreEvents()">⬇ Aur Matches ('+(list.length-eventsShown)+')</button>';
         html+='<div class="attribution">Match schedule &amp; scores: <a href="https://sportscore.com/" rel="dofollow" target="_blank">Powered by SportScore</a></div>';
         container.innerHTML=html;
     }
-    window.setEventSport=function(id){ eventSportFilter=id; renderEvents(); };
-    window.setEventStatus=function(id){ eventStatusFilter=id; renderEvents(); };
+    window.setEventSport=function(id){ eventSportFilter=id; eventsShown=12; renderEvents(); };
+    window.setEventStatus=function(id){ eventStatusFilter=id; eventsShown=12; renderEvents(); };
 
     function setActiveNavByView(view){
         document.querySelectorAll('.nav-item').forEach(el=>{
@@ -2638,7 +2661,7 @@
         });
     }
     function openLiveEvents(btn){
-        currentView='events'; setActiveNavByView('events');
+        currentView='events'; setActiveNavByView('events'); eventsShown=12;
         const si=document.getElementById('searchInput'); if(si) si.value='';
         syncSearchBarVisibility();
         syncPromoBannerVisibility();
@@ -2847,13 +2870,17 @@
         if(navigator.share){ navigator.share(data).catch(()=>{}); }
         else if(navigator.clipboard){ navigator.clipboard.writeText(location.href).then(()=>showFzToast('Link copy ho gaya')); }
     };
-    window.refreshApp=function(){
-        showFzToast('Refresh ho raha hai…');
-        try{ localStorage.removeItem('fz_events_cache_v1'); localStorage.removeItem('fz_events_cache_v2'); }catch(e){} lastEventsFetchAt=0;
-        eventsLoaded=false;
+    window.goHomeRefresh=function(){
+        currentView='events'; setActiveNavByView('events');
+        const si=document.getElementById('searchInput'); if(si) si.value='';
+        eventSportFilter='all'; eventStatusFilter='all'; eventsShown=12;
+        syncSearchBarVisibility(); syncPromoBannerVisibility();
+        renderEvents();
+        const sc=document.getElementById('scrollArea'); if(sc) sc.scrollTop=0;
         loadEvents(true);
-        loadChannels();
+        if(!allChannels.length) loadChannels();
     };
+    window.refreshApp=window.goHomeRefresh;
     window.showNotice=function(){
         const ann=(localStorage.getItem('fz_announcement_text')||'').trim();
         const tick=(document.getElementById('tickerDisplay').innerText||'').trim();
@@ -2889,7 +2916,7 @@
             });
             navigator.serviceWorker.register('sw.js').then(reg => {
                 reg.update().catch(() => {});
-                setInterval(() => reg.update().catch(() => {}), 60000);
+                setInterval(() => { if(!document.hidden) reg.update().catch(() => {}); }, 10*60*1000);
             }).catch(() => {});
         });
     }
