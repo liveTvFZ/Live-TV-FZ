@@ -64,6 +64,15 @@
         .test-box video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
         .test-status{font-size:14px;margin-top:8px;color:var(--text-muted);line-height:1.6}
         .search-box{margin-top:14px}
+
+        /* Card header: heading, note, badge, button kabhi ek doosre par na charhein */
+        .dash-card>div[style*="justify-content:space-between"]{flex-wrap:wrap;gap:8px 10px}
+        .dash-card>div[style*="justify-content:space-between"]>h3{flex:1 1 100%;margin-bottom:0}
+        .dash-card>div[style*="justify-content:space-between"]>.section-note{flex:1 1 100%;margin:0}
+        .dash-card>div[style*="justify-content:space-between"]>.save-badge{margin:0}
+        .dash-card,.admin-menu,.dash-header,.neumorph-card-login{color:#17202a}
+        .dash-card td,.dash-card th,.dash-card p,.dash-card label,.dash-card h3{color:#17202a}
+        .dash-card .section-note,.dash-card th{color:#45566a}
         @media(max-width:640px){
             body{padding:10px 8px 34px}
             .dash-card{padding:17px 14px}
@@ -854,37 +863,21 @@
         }
 
         function applyAdminThemeSync() {
-            const key = localStorage.getItem('fz_theme') || 'fzorange';
-            let tObj = ADMIN_PRESET_THEMES.find(t => t.id === key);
-            if (!tObj) {
-                const found = getCustomThemes().find(t => t.id === key || t.name === key);
-                if (found) {
-                    tObj = {
-                        accent: found.accent || '#00ff88',
-                        bgDark: found.bgDark || '#020806',
-                        panel: found.panelHex || '#0a1e18',
-                        text: found.textMain || '#ffffff'
-                    };
-                }
-            }
-            if (!tObj) tObj = ADMIN_PRESET_THEMES[0];
-
-            const [ar, ag, ab] = hexToRgbAdmin(tObj.accent);
-            const [pr, pg, pb] = hexToRgbAdmin(tObj.panel);
+            // Website ka theme sirf website ke liye hai. Admin hamesha saaf
+            // safed look mein rahega taake har cheez parhi ja sake —
+            // dark theme ke halke rang admin par lagane se text ghayab ho jata tha.
             const r = document.documentElement.style;
-            r.setProperty('--bg-body', tObj.bgDark);
-            r.setProperty('--panel-bg', `rgba(${pr}, ${pg}, ${pb}, 0.78)`);
-            r.setProperty('--border-color', `rgba(${ar}, ${ag}, ${ab}, 0.45)`);
-            r.setProperty('--text-main', tObj.text);
-            r.setProperty('--accent', tObj.accent);
-            document.body.style.background = `radial-gradient(circle at 12% 20%, rgba(${ar}, ${ag}, ${ab}, 0.25) 0%, transparent 45%), linear-gradient(135deg, ${tObj.bgDark} 0%, ${tObj.panel} 60%, ${tObj.bgDark} 100%)`;
+            r.removeProperty('--bg-body'); r.removeProperty('--panel-bg');
+            r.removeProperty('--border-color'); r.removeProperty('--text-main');
+            r.removeProperty('--accent');
+            document.body.style.background = '';
         }
 
         function selectThemeFromAdmin(themeId) {
             if (!themeId) return;
             localStorage.setItem('fz_theme', themeId);
             applyAdminThemeSync();
-            alert('Theme updated across App & Admin!');
+            alert('Website theme updated! Admin look waisa hi saaf rahega.');
         }
 
 
