@@ -7,9 +7,9 @@
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
         :root{
-            --bg-body:#f3f5f7; --panel-bg:#ffffff; --border-color:#d7dee6;
-            --text-main:#17202a; --text-muted:#5b6b7a; --accent:#0b6e4f;
-            --accent-hover:#095c42; --danger:#c0392b; --warning:#9a6a00;
+            --bg-body:#ffffff; --panel-bg:#ffffff; --border-color:#c9d8ea;
+            --text-main:#14213d; --text-muted:#45566a; --accent:#1565c0;
+            --accent-hover:#0d47a1; --danger:#c62828; --warning:#9a6a00;
         }
         *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
         body{background:var(--bg-body);color:var(--text-main);min-height:100vh;padding:16px 12px 40px;font-size:15px;line-height:1.55}
@@ -73,6 +73,33 @@
         .dash-card,.admin-menu,.dash-header,.neumorph-card-login{color:#17202a}
         .dash-card td,.dash-card th,.dash-card p,.dash-card label,.dash-card h3{color:#17202a}
         .dash-card .section-note,.dash-card th{color:#45566a}
+
+        /* Blue + red combination, background safed */
+        body{background:#ffffff}
+        .dash-header{border-top:5px solid #1565c0}
+        .dash-header h2{color:#0d47a1}
+        .admin-menu{border-top:5px solid #1565c0}
+        .admin-menu h3{color:#0d47a1}
+        .admin-menu a{background:#eef4fc;border-color:#c9d8ea;color:#14213d}
+        .admin-menu a small{color:#45566a}
+        .dash-card{border-color:#c9d8ea;border-top:4px solid #1565c0}
+        .dash-card h3{color:#0d47a1}
+        .neumorph-card-login{border-top:5px solid #1565c0}
+        .neumorph-card-login h2{color:#0d47a1}
+        .avatar-circle{background:#e3eefb}
+        .btn{background:#1565c0;color:#fff}
+        .btn-secondary{background:#eef4fc;color:#0d47a1;border:1px solid #9dbede}
+        .btn-danger,.del-btn{background:#c62828;color:#fff}
+        .edit-btn{background:#1565c0;color:#fff}
+        .save-badge{background:#e3eefb;color:#0d47a1;border-color:#9dbede}
+        .save-badge.publish{background:#fdecea;color:#b71c1c;border-color:#f0b8b3}
+        .save-badge.browser{background:#eef1f4;color:#37474f;border-color:#cfd8dc}
+        th{color:#0d47a1}
+        input,select,textarea{border-color:#9dbede;color:#14213d;background:#fff}
+        input::placeholder{color:#6b7c8d}
+        .publish-card{border-color:#f0b8b3;border-top:4px solid #c62828}
+        .publish-status{background:#fdecea;color:#14213d}
+        .publish-status.ok{background:#e3eefb}
         @media(max-width:640px){
             body{padding:10px 8px 34px}
             .dash-card{padding:17px 14px}
