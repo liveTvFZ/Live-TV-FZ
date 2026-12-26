@@ -1070,7 +1070,7 @@
         }
     }, { passive: false });
 
-    window.addEventListener('load', () => {
+    document.addEventListener('DOMContentLoaded', () => {
         const customTitle = (localStorage.getItem('fz_greeting_title') || '').trim();
         const customPowered = (localStorage.getItem('fz_greeting_powered') || '').trim();
         const fallbackColor = (localStorage.getItem('fz_greeting_color') || '').trim();
@@ -1582,7 +1582,12 @@
 
     const YT_SVG_ICON = `<svg width="22" height="22" viewBox="0 0 24 24" fill="#ff0000"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`;
 
-    let globalChannelsCache=null, channelsLoading=false, channelsReloadQueued=false, logosLoadStarted=false;
+    let globalChannelsCache=null, channelsLoading=false, channelsReloadQueued=false, logosLoadStarted=false, channelsLoadFailed=false;
+    function fzFetchTimeout(url,ms){
+        const ctl=('AbortController' in window)?new AbortController():null;
+        const t=ctl?setTimeout(()=>ctl.abort(),ms):null;
+        return fetch(url,ctl?{signal:ctl.signal}:undefined).finally(()=>{ if(t) clearTimeout(t); });
+    }
     function scheduleLoadChannels(){
         const run=()=>loadChannels();
         if('requestIdleCallback' in window) requestIdleCallback(run,{timeout:2500});
@@ -1691,9 +1696,10 @@
                 globalChannels=globalChannelsCache;
             }else{
                 const [chRes, stRes] = await Promise.all([
-                    fetch('https://iptv-org.github.io/api/channels.json'),
-                    fetch('https://iptv-org.github.io/api/streams.json')
+                    fzFetchTimeout('https://iptv-org.github.io/api/channels.json',20000),
+                    fzFetchTimeout('https://iptv-org.github.io/api/streams.json',20000)
                 ]);
+                if(!chRes.ok||!stRes.ok) throw new Error('channels HTTP');
                 const data = await chRes.json();
                 const streamsData = await stRes.json();
                 const streamMap = {};
@@ -1709,6 +1715,7 @@
                     });
                 globalChannelsCache=globalChannels;
             }
+            channelsLoadFailed=false;
             allChannels = [...featuredCustom, ...normalCustom, ...globalChannels];
             if(window.FzBackend&&backendOverrides.length){ try{ allChannels=FzBackend.applyChannelOverrides(allChannels,backendOverrides); }catch(e){} }
             scheduleLogosLoad(globalChannels);
@@ -1718,9 +1725,12 @@
             else if (currentView === 'favorites') { currentList = favorites; resetAndRender(favorites); }
             else { currentList = allChannels; resetAndRender(currentList); }
         } catch (error) {
-            if (currentView === 'sports') { document.getElementById('dynamicViewContainer').innerHTML = '<div class="events-empty">Channels load nahi ho sake. Internet check karke Refresh dabayein.</div>'; }
+            channelsLoadFailed=true;
+            const retryHtml='<div class="events-empty">Channels load nahi ho sake.<br><button class="events-more-btn" onclick="loadChannels()">↻ Dobara Try Karein</button></div>';
+            if (currentView === 'events') { renderEvents(); }
+            else if (currentView === 'sports') { document.getElementById('dynamicViewContainer').innerHTML = retryHtml; }
             else if (currentView === 'categories') { renderCategories(); }
-            else if (currentView !== 'events') { const grid = document.getElementById('channelGrid'); if(grid) grid.innerHTML = `<div style="color:#ff5252; padding:20px;">Failed to connect. Check internet.</div>`; }
+            else { const c=document.getElementById('dynamicViewContainer'); if(c) c.innerHTML=retryHtml; }
         }
         channelsLoading=false;
         if(channelsReloadQueued){ channelsReloadQueued=false; loadChannels(); }
@@ -2524,11 +2534,22 @@
         });
         try{
             const results=await Promise.allSettled(jobs.map(job=>
-                fetch(job.url)
+                fzFetchTimeout(job.url,9000)
                     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
                     .then(data=>{
                         const arr=Array.isArray(data)?data:((data&&(data.matches||data.fixtures||data.results||data.data))||[]);
-                        return {sport:job.sport,kind:job.kind,matches:Array.isArray(arr)?arr:[]};
+                        const got={sport:job.sport,kind:job.kind,matches:Array.isArray(arr)?arr:[]};
+                    try{
+                        const part=[];
+                        got.matches.forEach(raw=>{ const m=normalizeSportScoreMatch(raw,got.sport); if(m&&!(got.kind==='fixtures'&&m.status==='recent')) part.push(m); });
+                        if(part.length){
+                            const have=new Set(eventsData.filter(m=>m.source==='sportscore').map(m=>m.id));
+                            const merged=eventsData.filter(m=>m.source==='sportscore').concat(part.filter(m=>!have.has(m.id)));
+                            eventsData=mergeAdminIntoEvents(fzDedupeAutoMatches(merged));
+                            if(currentView==='events') renderEvents();
+                        }
+                    }catch(e){}
+                    return got;
                     })
             ));
             let auto=[], okCount=0;
@@ -2780,7 +2801,8 @@
         document.getElementById('totalCountBadge').innerText=counts.byStatus.all+' Matches';
         document.getElementById('loadMoreBtn').style.display='none';
         syncPromoBannerVisibility();
-        let html=heroSliderHtml()+'<div class="sport-chips">';
+        let heroHtmlSafe=''; try{ heroHtmlSafe=heroSliderHtml(); }catch(e){}
+        let html=heroHtmlSafe+'<div class="sport-chips">';
         SPORT_META.forEach(sp=>{
             const c=counts.bySport[sp.id]||0;
             html+='<button class="sport-chip'+(!newsMode&&eventSportFilter===sp.id?' active':'')+'" onclick="setEventSport(\''+sp.id+'\')">'+sp.icon+'<small>'+sp.label+'</small><span class="chip-count">'+c+'</span></button>';
@@ -2788,7 +2810,7 @@
         });
         html+='</div>';
         if(newsMode){
-            html+=trendingNewsHtml();
+            try{ html+=trendingNewsHtml(); }catch(e){}
             container.innerHTML=html;
             startHeroSlider();
             return;
@@ -2902,7 +2924,7 @@
         let list=allChannels.filter(c=>String(c.category||'').toLowerCase().includes('sport'));
         if(q) list=list.filter(c=>c.name.toLowerCase().includes(q));
         document.getElementById('totalCountBadge').innerText=list.length+' Channels';
-        if(allChannels.length===0){ container.innerHTML='<div class="events-empty">Channels load ho rahe hain…</div>'; return; }
+        if(allChannels.length===0){ container.innerHTML=channelsLoadFailed?'<div class="events-empty">Channels load nahi ho sake.<br><button class="events-more-btn" onclick="loadChannels()">↻ Dobara Try Karein</button></div>':'<div class="events-empty">Channels load ho rahe hain…</div>'; if(!channelsLoading&&!channelsLoadFailed) loadChannels(); return; }
         if(list.length===0){ container.innerHTML='<div class="events-empty">Sports channels nahi mile.</div>'; return; }
         const shown=list.slice(0,sportsShown);
         let html='<div class="sports-grid">';
