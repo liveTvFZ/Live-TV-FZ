@@ -22,7 +22,15 @@
         .neumorph-input{width:100%;background:#0a0e12;border:1.5px solid #3d5a76;padding:14px 16px 14px 44px;border-radius:10px;font-size:16px;color:#fff;outline:none}
         .input-icon{position:absolute;left:14px;top:14px;font-size:17px}
         .neumorph-btn{width:100%;background:#1565c0;border:none;padding:14px;border-radius:10px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-        #adminDashboard{display:block;width:100%}
+        #adminDashboard{display:none;width:100%}
+        #adminDashboard.unlocked{display:block}
+        #adminGate{max-width:440px;margin:40px auto 0}
+        .gate-card{background:#ffffff;border-radius:20px;padding:26px 22px;color:#14213d;box-shadow:0 8px 28px rgba(0,0,0,.35);border-top:6px solid #d92d20;text-align:center}
+        .gate-card img{width:84px;height:84px;border-radius:18px;margin-bottom:10px}
+        .gate-card h2{font-size:20px;color:#14275c;margin-bottom:4px}
+        .gate-card p{font-size:14px;color:#475569;margin-bottom:16px;line-height:1.6}
+        .gate-card .form-group{text-align:left}
+        #gateStatus{font-size:13.5px;font-weight:700;margin-top:12px;line-height:1.6;color:#14275c}
         .dash-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#101418;padding:16px 18px;border-radius:14px;border:1px solid var(--border-color);border-top:5px solid #1e88e5;color:var(--text-main)}
         .dash-header h2{font-size:19px !important;color:#64b5f6}
         .admin-menu{background:#101418;border:1px solid var(--border-color);border-top:5px solid #1e88e5;border-radius:14px;padding:16px 18px;margin-bottom:16px;color:var(--text-main)}
@@ -128,7 +136,21 @@ td a,a{color:#1559c7}
 <body>
 
     <div class="container">
-        <!-- Admin Dashboard (purana password login hata diya gaya; asal login Backend Login hai) -->
+        <!-- Admin darwaza: bina Backend Login kuch nahi dikhega -->
+        <div id="adminGate">
+            <div class="gate-card">
+                <img src="icon.svg" alt="Live TV FZ">
+                <h2>Live TV FZ — Admin Login</h2>
+                <p>Sir, admin kholne ke liye apna email aur password likhein.<br>Login ke baghair koi option nahi dikhega.</p>
+                <div class="form-group"><label>Email</label><input type="email" id="gateEmail" placeholder="aapka email" autocomplete="username"></div>
+                <div class="form-group"><label>Password</label><input type="password" id="gatePass" placeholder="password" autocomplete="current-password" onkeydown="if(event.key==='Enter'){backendLogin();}"></div>
+                <button type="button" class="btn" style="width:100%;justify-content:center;" onclick="backendLogin()">Login Karein</button>
+                <div id="gateStatus">Login check ho raha hai…</div>
+                <p style="margin:14px 0 0;"><a href="index.html">⬅ Website par wapas jayein</a></p>
+            </div>
+        </div>
+
+        <!-- Admin Dashboard: sirf Backend Login ke baad dikhega -->
         <div id="adminDashboard">
             <div class="dash-header">
                 <h2>Live TV FZ — Admin Panel</h2>
@@ -1017,27 +1039,39 @@ td a,a{color:#1559c7}
         // --- Backend (Supabase) admin ---
         let backendUser = null;
         function backendStatus(msg){ const el=document.getElementById('backendStatus'); if(el) el.innerHTML=msg; }
+        function gateStatus(msg){ const el=document.getElementById('gateStatus'); if(el) el.innerHTML=msg; }
+        function applyAdminGate(){
+            const loggedIn=!!backendUser;
+            const gate=document.getElementById('adminGate');
+            const dash=document.getElementById('adminDashboard');
+            if(gate) gate.style.display=loggedIn?'none':'block';
+            if(dash) dash.classList.toggle('unlocked',loggedIn);
+            if(!loggedIn) gateStatus('🔐 Login karein Sir — login ke baghair admin nahi khulega.');
+        }
         async function refreshBackendSession(){
             try{
-                if(!window.FzBackend||!FzBackend.enabled){ backendStatus('⚪ Backend set nahi hai.'); return; }
+                if(!window.FzBackend||!FzBackend.enabled){ backendUser=null; window.__fzBackendLoggedIn=false; applyAdminGate(); gateStatus('⚠️ Backend set nahi hai — admin nahi khul sakta.'); backendStatus('⚪ Backend set nahi hai.'); return; }
                 const session=await FzBackend.getSession();
                 backendUser=session&&session.user?session.user:null; window.__fzBackendLoggedIn=!!backendUser;
+                applyAdminGate();
                 document.getElementById('backendLoginForm').classList.toggle('hidden',!!backendUser);
                 document.getElementById('backendTools').classList.toggle('hidden',!backendUser);
                 const ce=document.getElementById('backendCurrentEmail'); if(ce) ce.textContent=backendUser?(backendUser.email||'—'):'—';
                 backendStatus(backendUser?'✅ Backend login hai ('+escAdmin(backendUser.email||'')+') — admin ki har cheez seedha database mein save hogi, sab ko foran dikhegi.':'🔐 Backend login nahi hai — save sirf is browser mein rahega. Sab ko dikhane ke liye neeche email/password se login karein.');
                 if(backendUser){ loadBackendMatches(); syncSettingsWithBackend(); }
-            }catch(e){ backendStatus('⚠️ Backend se rabta nahi ho saka — purana system chal raha hai. ('+escAdmin(e.message||e)+')'); }
+            }catch(e){ backendUser=null; window.__fzBackendLoggedIn=false; applyAdminGate(); gateStatus('⚠️ Backend se rabta nahi ho saka — internet check karke dobara login karein.'); backendStatus('⚠️ Backend se rabta nahi ho saka. ('+escAdmin(e.message||e)+')'); }
         }
         async function backendLogin(){
-            const email=document.getElementById('backendEmail').value.trim();
-            const pass=document.getElementById('backendPass').value;
-            if(!email||!pass){ alert('Email aur password dono likhein Sir.'); return; }
-            backendStatus('⏳ Login ho raha hai…');
-            try{ await FzBackend.signIn(email,pass); document.getElementById('backendPass').value=''; await refreshBackendSession(); alert('Backend login ho gaya Sir! Ab admin ki har cheez seedha database mein save hogi.'); }
-            catch(e){ backendStatus('❌ Login nahi hua: '+escAdmin(e.message||e)); }
+            const gateEmail=document.getElementById('gateEmail');
+            const gatePass=document.getElementById('gatePass');
+            const email=((gateEmail&&gateEmail.value)||document.getElementById('backendEmail').value||'').trim();
+            const pass=(gatePass&&gatePass.value)||document.getElementById('backendPass').value;
+            if(!email||!pass){ gateStatus('❌ Email aur password dono likhein Sir.'); return; }
+            gateStatus('⏳ Login ho raha hai…'); backendStatus('⏳ Login ho raha hai…');
+            try{ await FzBackend.signIn(email,pass); if(gatePass)gatePass.value=''; document.getElementById('backendPass').value=''; await refreshBackendSession(); }
+            catch(e){ gateStatus('❌ Login nahi hua — email/password check karke dobara koshish karein.'); backendStatus('❌ Login nahi hua: '+escAdmin(e.message||e)); }
         }
-        async function backendLogout(){ try{ await FzBackend.signOut(); }catch(e){} backendUser=null; window.__fzBackendLoggedIn=false; refreshBackendSession(); }
+        async function backendLogout(){ try{ await FzBackend.signOut(); }catch(e){} backendUser=null; window.__fzBackendLoggedIn=false; applyAdminGate(); refreshBackendSession(); }
         function accountStatus(msg){ const el=document.getElementById('backendAccountStatus'); if(el) el.innerHTML=msg; }
         async function changeAdminPassword(){
             if(!backendUser){ alert('Pehle Backend Login karein Sir, phir password badlega.'); return; }
@@ -1236,7 +1270,7 @@ td a,a{color:#1559c7}
         }
 
         function showDashboard() {
-            document.getElementById('adminDashboard').style.display = 'block';
+            /* Dashboard sirf Backend Login ke baad khulega (refreshBackendSession) */
             ensureZubiChannelEditable();
             loadGreeting();
             populateThemeDropdown();
