@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#0b1220">
+    <meta name="theme-color" content="#040b1c">
     <meta name="description" content="Live TV FZ - Watch Global Live TV">
     <link rel="manifest" href="manifest.webmanifest">
     <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -557,6 +557,139 @@
           *{box-shadow:none!important;text-shadow:none!important}
           .ticker-text{will-change:auto}
         }
+
+        /* ===== Mix design: rang/font pehla (navy blue-red), UI teesra (saaf pill layout) ===== */
+        :root{--bg-dark:#040b1c;--panel-bg:#0c1a36;--border-color:rgba(59,130,246,.38);--text-main:#ffffff;--text-muted:#9db4d8;--accent:#1e7bff;--hover-bg:rgba(30,123,255,.16);--header-bg:#07122a;--card-shadow:none;--fz-red:#f51d2e;--fz-blue:#1e7bff}
+        *{font-family:"Segoe UI",Roboto,-apple-system,BlinkMacSystemFont,Arial,sans-serif}
+        html,body{background:#040b1c}
+        .app-gradient-bg{background:linear-gradient(180deg,#071633 0%,#040b1c 340px,#040b1c 100%)}
+        .sidebar{background:#07122a;border-right:1px solid rgba(59,130,246,.3)}
+        .brand{font-style:italic;font-weight:900;letter-spacing:.3px}
+        .menu-item{border-radius:999px;font-weight:700}
+        .menu-item:hover,.menu-item.active{background:linear-gradient(90deg,#1e7bff,#1559c7);border-color:transparent;color:#fff}
+        .mobile-header{background:#07122a;border-bottom:1px solid rgba(59,130,246,.28);padding:10px 14px}
+        .header-logo-box{background:transparent;border:none;padding:2px}
+        .header-logo-box img{border-radius:10px!important}
+        .header-logo-title{font-size:21px;font-weight:900;font-style:italic;letter-spacing:.2px;color:#fff}
+        .header-icon-btn{width:40px;height:40px;background:#0c1a36;border:1px solid rgba(59,130,246,.4);border-radius:50%;font-size:17px}
+        .header-icon-btn:hover{background:#1e7bff;color:#fff;box-shadow:none}
+        .ticker-wrap{margin:10px 14px 0;border:1px solid rgba(245,29,46,.55);border-radius:999px;background:#0c1a36;padding:8px 0}
+        .ticker-text{color:#dbeafe;font-weight:700}
+        .content-scroll{padding:14px 14px 96px}
+        @media(min-width:769px){.content-scroll{padding:18px 22px 28px}}
+        .section-heading{font-size:20px;font-weight:900;font-style:italic;letter-spacing:.2px;margin:6px 2px 14px}
+        .count-badge{background:#0c1a36;color:#7db4ff;border:1px solid rgba(59,130,246,.45);border-radius:999px;box-shadow:none;font-style:normal}
+        .hero-banner{background:#0c1a36;border:1px solid rgba(59,130,246,.45);border-radius:22px;box-shadow:none}
+        .search-box{background:#0c1a36;border:1.5px solid rgba(59,130,246,.5);border-radius:999px;box-shadow:none}
+        .search-icon-abs,.search-filter-icon{color:#7db4ff}
+        /* Rang-birange pill category tiles (teesra design) */
+        .sport-chips{gap:9px;padding:4px 2px 14px}
+        .sport-chip{width:76px;height:76px;border-radius:20px;border:none;color:#0a1a3a;font-size:29px;font-weight:800}
+        .sport-chip small{font-size:10.5px;font-weight:800}
+        .sport-chip:nth-child(6n+1){background:#dbeafe}
+        .sport-chip:nth-child(6n+2){background:#ffe7c7}
+        .sport-chip:nth-child(6n+3){background:#d3f8df}
+        .sport-chip:nth-child(6n+4){background:#e9d5ff}
+        .sport-chip:nth-child(6n+5){background:#ffd6dd}
+        .sport-chip:nth-child(6n+6){background:#fef3c7}
+        .sport-chip.active{background:linear-gradient(135deg,#1e7bff,#1559c7);color:#fff;outline:2px solid #f51d2e;outline-offset:1px}
+        .sport-chip .chip-count{background:#f51d2e;top:-7px;right:-5px}
+        .status-filters{gap:8px;margin-bottom:16px}
+        .status-btn{border:1px solid rgba(59,130,246,.5);background:#0c1a36;border-radius:999px;padding:10px 6px;font-weight:800}
+        .status-btn.active{background:#f51d2e;border-color:#f51d2e;color:#fff}
+        /* Saaf match card */
+        .events-list{gap:13px}
+        .match-card{background:#0c1a36;border:1px solid rgba(59,130,246,.45);border-radius:22px;padding:16px 16px 14px}
+        .match-card:hover{border-color:#1e7bff;background:#10234a}
+        .match-comp{color:#9db4d8;font-size:12px}
+        .match-team{font-weight:800}
+        .match-team img,.team-fallback{border:2px solid rgba(59,130,246,.5)}
+        .team-fallback{background:#13294f;color:#7db4ff}
+        .match-live{display:inline-block;background:#f51d2e;color:#fff;border-radius:999px;padding:3px 12px;font-size:12px}
+        .match-time{color:#7db4ff}
+        .match-count{background:#07122a;color:#dbeafe;border-radius:999px}
+        .match-tag{color:#ffb3ba;border-color:rgba(245,29,46,.55)}
+        .events-empty{background:#0c1a36;border-color:rgba(59,130,246,.45);border-radius:22px}
+        .attribution a{color:#7db4ff}
+        /* Channel logo grid (teesra design) */
+        .grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+        .card{background:#ffffff;border:none;border-radius:20px;padding:16px 12px;flex-direction:column;align-items:center;text-align:center;gap:10px;box-shadow:none}
+        .card:hover{background:#eaf2ff;transform:none}
+        .card-left{flex-direction:column;align-items:center;gap:9px;width:100%}
+        .card-icon{width:64px;height:64px;border-radius:16px;background:#f1f5fb;font-size:32px}
+        .card-icon img{width:56px;height:56px}
+        .card-info{width:100%}
+        .card-name{color:#0a1a3a;font-size:13.5px;font-weight:800}
+        .card-cat{color:#5b6b85}
+        .card-right{gap:8px}
+        .play-btn{background:linear-gradient(90deg,#1e7bff,#1559c7);color:#fff;border-radius:999px;padding:8px 20px;box-shadow:none}
+        .play-btn.yt-ch-btn{background:#f51d2e}
+        .fav-btn{color:#b6c2d6}
+        @media(max-width:768px){.grid{grid-template-columns:repeat(3,1fr);gap:10px}.card{padding:13px 7px}.card-icon{width:54px;height:54px}.card-icon img{width:47px;height:47px}.card-name{font-size:12px}.play-btn{padding:7px 14px}}
+        @media(max-width:380px){.grid{grid-template-columns:repeat(2,1fr)}}
+        .sports-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px}
+        .sport-logo{border:3px solid #1e7bff;background:#fff}
+        .sport-logo-fallback{color:#1559c7}
+        .group-grid{gap:11px}
+        .group-card{background:#0c1a36;border:1px solid rgba(59,130,246,.45);border-radius:20px}
+        .group-card:hover{border-color:#1e7bff;background:#10234a}
+        .group-icon{background:#13294f;border-radius:16px}
+        .group-count{color:#9db4d8}
+        .category-grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+        .cat-glass-card{border:none;border-radius:22px;padding:22px 12px;color:#0a1a3a;box-shadow:none}
+        .category-grid .cat-glass-card:nth-child(6n+1){background:#dbeafe}
+        .category-grid .cat-glass-card:nth-child(6n+2){background:#ffe7c7}
+        .category-grid .cat-glass-card:nth-child(6n+3){background:#d3f8df}
+        .category-grid .cat-glass-card:nth-child(6n+4){background:#e9d5ff}
+        .category-grid .cat-glass-card:nth-child(6n+5){background:#ffd6dd}
+        .category-grid .cat-glass-card:nth-child(6n+6){background:#fef3c7}
+        .cat-glass-card:hover{transform:none}
+        .cat-title{color:#0a1a3a;font-weight:800}
+        .flag-card{background:#0c1a36;border:1px solid rgba(59,130,246,.45);border-radius:20px;box-shadow:none}
+        .flag-card:hover{border-color:#1e7bff;background:#10234a;transform:none}
+        .yt-channel-topbar,.yt-video-card{background:#0c1a36;border-color:rgba(59,130,246,.45);box-shadow:none}
+        .yt-video-card:hover{border-color:#1e7bff;transform:none;box-shadow:none}
+        .yt-back-btn{background:#13294f;color:#7db4ff;border-color:rgba(59,130,246,.5);border-radius:999px}
+        .yt-back-btn:hover{background:#1e7bff;color:#fff}
+        .load-more-btn{background:#0c1a36;border:1px solid #1e7bff;color:#7db4ff;border-radius:999px;box-shadow:none}
+        /* Player + popup */
+        #tvPlayerSection{border-bottom:2px solid #f51d2e}
+        .player-header{background:#07122a}
+        .fs-btn{background:rgba(30,123,255,.16);border-color:rgba(59,130,246,.55);color:#7db4ff}
+        .fs-btn:hover{background:#1e7bff;color:#fff;box-shadow:none}
+        .player-spinner{border-color:rgba(30,123,255,.3);border-top-color:#1e7bff}
+        .player-retry-btn{background:#f51d2e;color:#fff;border-radius:999px}
+        #exitFsFloatingBtn{background:rgba(7,18,42,.92);color:#7db4ff;border-color:rgba(59,130,246,.55);box-shadow:none}
+        #serverBar{background:#07122a}
+        .server-btn{border:1px solid rgba(59,130,246,.55);background:#0c1a36;border-radius:999px}
+        .server-btn.active{background:#f51d2e;border-color:#f51d2e}
+        #upcomingUnderPlayer{background:#07122a}
+        .fz-modal-box{background:#0c1a36;border:1px solid rgba(59,130,246,.6);border-radius:24px}
+        .server-choice{background:#13294f;border-color:rgba(59,130,246,.45);border-radius:16px}
+        .server-choice:hover{border-color:#1e7bff}
+        .official-btn{background:linear-gradient(90deg,#f51d2e,#c40f1e);border-radius:999px}
+        .match-note{background:#07122a;border-color:rgba(59,130,246,.45)}
+        .match-channel{background:#13294f;border-color:rgba(59,130,246,.45);border-radius:16px}
+        .match-channel:hover{border-color:#1e7bff}
+        .match-channel-logo{border-color:#1e7bff}
+        .match-channel-play{color:#ff8b96}
+        .fz-cancel{background:#13294f;border-radius:999px}
+        .fz-input{background:#07122a;border-color:rgba(59,130,246,.55);border-radius:14px}
+        .fz-toast{background:#13294f;border-color:#1e7bff;border-radius:999px}
+        .welcome-card,.about-box{background:#0c1a36;border-color:#1e7bff}
+        .welcome-card h2,.about-box h3{color:#7db4ff;text-shadow:none;font-style:italic}
+        .close-about{background:#f51d2e;color:#fff;border-radius:999px;box-shadow:none}
+        /* Bottom navigation saaf (teesra design) */
+        .bottom-nav{left:0;right:0;bottom:0;width:100vw;height:68px;border:none;border-top:1px solid rgba(59,130,246,.35);border-radius:0;background:#07122a;box-shadow:none;padding:6px 10px calc(6px + env(safe-area-inset-bottom))}
+        .nav-item{border-radius:999px;color:#9db4d8;font-weight:800}
+        .nav-item.active{background:linear-gradient(90deg,#1e7bff,#1559c7);color:#fff;filter:none}
+        .nav-item:hover{color:#fff;filter:none}
+
+        .trending-heading{display:flex;align-items:center;gap:10px;font-size:20px;font-weight:900;font-style:italic;margin:26px 2px 14px}
+        .trending-heading::before{content:"";width:5px;height:24px;border-radius:99px;background:#f51d2e;flex:0 0 auto}
+        .trending-grid{margin-bottom:6px}
+        *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        @media(max-width:820px){*{box-shadow:none!important;text-shadow:none!important}}
 </style>
 </head>
 <body>
@@ -848,10 +981,10 @@
 
     const PRESET_THEMES = {
         fzorange: {
-            name: 'Live TV FZ Orange',
-            bgDark: '#0b1220', panelBg: 'rgba(23, 32, 51, 0.94)', borderColor: 'rgba(255, 107, 53, 0.55)',
-            textMain: '#ffffff', textMuted: '#94a3b8', accent: '#ff6b35', hoverBg: 'rgba(255, 107, 53, 0.14)', headerBg: 'rgba(13, 21, 38, 0.96)',
-            gradBg: 'radial-gradient(circle at 15% 0%, rgba(255, 107, 53, 0.16) 0%, transparent 42%), linear-gradient(180deg, #0d1526 0%, #0b1220 55%, #090f1b 100%)'
+            name: 'Live TV FZ Blue Red',
+            bgDark: '#040b1c', panelBg: 'rgba(12, 26, 54, 0.96)', borderColor: 'rgba(59, 130, 246, 0.45)',
+            textMain: '#ffffff', textMuted: '#9db4d8', accent: '#1e7bff', hoverBg: 'rgba(30, 123, 255, 0.16)', headerBg: 'rgba(7, 18, 42, 0.98)',
+            gradBg: 'linear-gradient(180deg, #071633 0%, #040b1c 340px, #040b1c 100%)'
         },
         emerald: {
             name: '1. Emerald Liquid Glass',
@@ -2348,6 +2481,30 @@
             +'<div class="match-foot">'+(cd?'<span class="match-count" data-countdown="'+fzEsc(m.start)+'">'+fzEsc(cd)+'</span><br>':'')+tag+'</div></div>';
     }
 
+
+    function trendingNewsHtml(){
+        if(!allChannels.length) return '';
+        const known=['geo news','ary news','samaa','dunya news','aaj news','express news','92 news','hum news','bol news','aaj tak','india tv','abp news','ndtv','bbc news','cnn','al jazeera','sky news','france 24','dw news'];
+        const seen=new Set(), scored=[];
+        allChannels.forEach((c,i)=>{
+            if(!String(c.category||'').toLowerCase().includes('news')||!c.url||c.isYtChannel) return;
+            const key=String(c.name||'').toLowerCase().trim();
+            if(!key||seen.has(key)) return; seen.add(key);
+            let score=0;
+            known.forEach((w,wi)=>{ if(key.includes(w)) score+=200-wi*5; });
+            if((c.urls||[c.url]).some(u=>/^https:/i.test(u||''))) score+=30; else score-=60;
+            if(c.logoUrl) score+=10;
+            scored.push({c:c,i:i,score:score});
+        });
+        const list=scored.sort((a,b)=>(b.score-a.score)||(a.i-b.i)).slice(0,12);
+        if(!list.length) return '';
+        let html='<div class="trending-heading">Trending News</div><div class="grid trending-grid">';
+        list.forEach(x=>{
+            html+='<button class="card" onclick="playChannelByIndex('+x.i+')"><span class="card-left"><span class="card-icon">'+channelLogoHtml(x.c)+'</span><span class="card-info"><span class="card-name">'+fzEsc(x.c.name)+'</span></span></span><span class="card-right"><span class="play-btn">▶ Play</span></span></button>';
+        });
+        return html+'</div>';
+    }
+
     function renderEvents(){
         syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
@@ -2374,6 +2531,7 @@
         }else{
             html+='<div class="events-list">'+list.map(matchCardHtml).join('')+'</div>';
         }
+        html+=trendingNewsHtml();
         html+='<div class="attribution">Match schedule &amp; scores: <a href="https://sportscore.com/" rel="dofollow" target="_blank">Powered by SportScore</a></div>';
         container.innerHTML=html;
     }
