@@ -520,7 +520,11 @@
         #upcomingUnderPlayer .events-list{gap:10px}
         .fz-modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;justify-content:center;align-items:center;z-index:30000;padding:16px}
         .fz-modal.open{display:flex}
-        .fz-modal-box{background:#172033;border:1px solid #ff6b35;border-radius:22px;width:100%;max-width:520px;max-height:88vh;overflow-y:auto;padding:22px;color:#fff}
+        .fz-modal-box{background:#172033;border:1px solid #ff6b35;border-radius:22px;width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow-y:auto;padding:22px;color:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+        body.fz-modal-open{overflow:hidden}
+        body.fz-modal-open #scrollArea{overflow:hidden}
+        body.fz-modal-open .ticker-text{animation-play-state:paused}
+        body.fz-modal-open *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
         .fz-modal-box h3{text-align:center;font-size:19px;margin-bottom:6px}
         .fz-modal-sub{text-align:center;color:#94a3b8;font-size:13px;margin-bottom:16px;line-height:1.5}
         .server-choice{display:flex;justify-content:space-between;align-items:center;width:100%;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:15px 17px;margin-bottom:10px;font-weight:800;cursor:pointer;text-align:left}
@@ -528,7 +532,7 @@
         .official-btn{display:block;text-align:center;background:linear-gradient(135deg,#ff6b35,#e64a19);color:#fff;text-decoration:none;border-radius:15px;padding:15px;font-weight:900;margin-bottom:10px}
         .match-note{background:#0d1526;border:1px solid rgba(255,107,53,.45);border-radius:15px;padding:14px 16px;text-align:center;color:#cbd5e1;line-height:1.55;font-size:13px;margin-bottom:12px}
         .match-channels-heading{font-size:14px;font-weight:900;margin:4px 0 10px}
-        .match-channel{display:flex;align-items:center;gap:12px;width:100%;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:10px 14px;margin-bottom:9px;cursor:pointer;text-align:left}
+        .match-channel{display:flex;align-items:center;gap:12px;width:100%;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:10px 14px;margin-bottom:9px;cursor:pointer;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 68px}
         .match-channel:hover{border-color:#ff6b35}
         .match-channel-logo{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:2px solid #ff6b35;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
         .match-channel-logo img{width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
@@ -2057,6 +2061,56 @@
     function fzSafeUrl(v){ const u=String(v||'').trim(); return /^(https?:\/\/|data:image\/)/i.test(u) ? u : ''; }
     function fzNormName(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 
+
+    // Match kitni dair "live" mana jaye — format ke hisaab se.
+    // Test cricket 5 din chalta hai, is liye woh din bhar (aur agle dinon) Live dikhega,
+    // 5 ghante wala purana rule use purana nahi karega. Feed ka "finished" status hamesha jeetega.
+    function fzMatchDurationMs(sport, competition){
+        const c=String(competition||'').toLowerCase();
+        if(sport==='cricket'){
+            if(/\btest\b|first.?class|ranji|county championship|sheffield shield|test championship/.test(c)) return 5*24*3600*1000;
+            if(/t20|twenty20|\bipl\b|psl|bbl|the hundred/.test(c)) return 5*3600*1000;
+            if(/odi|one.?day|50.?over/.test(c)) return 10*3600*1000;
+            return 9*3600*1000;
+        }
+        if(sport==='football') return 3*3600*1000;
+        if(sport==='basketball') return 4*3600*1000;
+        if(sport==='tennis') return 7*3600*1000;
+        return 4*3600*1000;
+    }
+    function fzStatusByTime(sport, competition, startMs, now){
+        if(!startMs || isNaN(startMs)) return 'upcoming';
+        if(startMs>now) return 'upcoming';
+        return now < startMs+fzMatchDurationMs(sport,competition) ? 'live' : 'recent';
+    }
+    // Cache/feed se aaye match ka status waqt ke hisaab se taza karo (finished wala band rehta hai)
+    function fzRefreshMatchStatus(m, now){
+        if(!m || m.statusLocked || !m.start) return m;
+        m.status=fzStatusByTime(m.sport, m.competition||m.tournament, new Date(m.start).getTime(), now||Date.now());
+        return m;
+    }
+    // Ek hi match do feedon se aaye to ek rakho — live wala, score/logo wala pehle
+    function fzDedupeAutoMatches(list){
+        const seen=new Map(); const rank={live:0,upcoming:1,recent:2};
+        (list||[]).forEach(m=>{
+            if(!m) return;
+            const key=m.sport+'|'+fzNormName(m.home)+'|'+fzNormName(m.away)+'|'+String(m.start||'').slice(0,10);
+            const old=seen.get(key);
+            if(!old){ seen.set(key,m); return; }
+            const score=x=>(2-(rank[x.status]!=null?rank[x.status]:2))*10+((x.homeScore!==''&&x.homeScore!=null)?2:0)+(x.homeLogo?1:0);
+            if(score(m)>score(old)) seen.set(key,m);
+        });
+        return Array.from(seen.values());
+    }
+    // Purane (recent) auto match kam rakho; Sir ke apne admin match kabhi nahi hatenge
+    function fzCapRecentMatches(list, cap){
+        let kept=0;
+        return (list||[]).filter(m=>{
+            if(m.status!=='recent' || m.source==='admin') return true;
+            kept++; return kept<=(cap||15);
+        });
+    }
+
     let backendMatches=[]; let backendOverrides=[]; let backendSettings={};
     function getAdminMatches(){
         let list=[]; try{ list=JSON.parse(localStorage.getItem('fz_matches'))||[]; }catch(e){ list=[]; }
@@ -2070,9 +2124,7 @@
             const servers=(Array.isArray(m.servers)?m.servers:[]).filter(s=>s&&fzSafeUrl(s.url)&&/^https?:\/\//i.test(s.url)).map((s,j)=>({name:s.name||('Server '+(j+1)),url:s.url.trim()}));
             let status='upcoming';
             if(start && !isNaN(start)){
-                const now=Date.now();
-                if(start.getTime()<=now && now<start.getTime()+4*3600*1000) status='live';
-                else if(start.getTime()+4*3600*1000<=now) status='recent';
+                status=fzStatusByTime((m.sport||'cricket').toLowerCase(), m.tournament||'', start.getTime(), Date.now());
             }
             return { id:'admin_'+(m.id||i), source:'admin', sport:(m.sport||'cricket').toLowerCase(),
                 competition:m.tournament||'Live Event', tournament:m.tournament||'',
@@ -2091,18 +2143,14 @@
         const startDate=startRaw?new Date(startRaw):null;
         const start=(startDate&&!isNaN(startDate))?startDate.toISOString():'';
         const rawStatus=String(raw.status||raw.state||'').toLowerCase();
-        let status='';
-        if(/live|inplay|in_play|playing|1h|2h|ht|half|quarter|inning/.test(rawStatus)) status='live';
-        else if(/finish|finished|ft|completed|ended|result/.test(rawStatus)) status='recent';
-        else if(/upcoming|scheduled|notstarted|not_started|ns|fixture/.test(rawStatus)) status='upcoming';
-        else if(start){
-            const t=new Date(start).getTime(), now=Date.now();
-            if(t>now) status='upcoming';
-            else if(now<t+5*3600*1000) status='live';
-            else status='recent';
-        } else status='upcoming';
+        const competition=raw.competition||raw.league||raw.tournament||raw.competition_name||sport.toUpperCase();
+        let status='', statusLocked=false;
+        if(/finish|finished|completed|ended|result|abandoned|cancelled|canceled/.test(rawStatus) || rawStatus==='ft'){ status='recent'; statusLocked=true; }
+        else if(/live|inplay|in_play|playing|1h|2h|ht|half|quarter|inning|stumps|break/.test(rawStatus)) status='live';
+        else if(start) status=fzStatusByTime(sport, competition, new Date(start).getTime(), Date.now());
+        else status='upcoming';
         return { id:'ss_'+sport+'_'+(raw.id||raw.slug||fzNormName(home+'-'+away+'-'+start)), source:'sportscore', sport:sport,
-            competition:raw.competition||raw.league||raw.tournament||raw.competition_name||sport.toUpperCase(),
+            competition:competition, statusLocked:statusLocked,
             tournament:raw.competition||raw.league||raw.tournament||'',
             home:String(home), away:String(away),
             homeLogo:fzSafeUrl(raw.home_logo||raw.homeLogo||raw.home_badge||''),
@@ -2132,59 +2180,93 @@
                 if(!merged[idx].awayLogo) merged[idx].awayLogo=am.awayLogo;
             } else merged.push(am);
         });
+        const now=Date.now();
+        merged.forEach(m=>fzRefreshMatchStatus(m,now));
         const rank={live:0,upcoming:1,recent:2};
         merged.sort((a,b)=>{
             if(rank[a.status]!==rank[b.status]) return rank[a.status]-rank[b.status];
             const ta=a.start?new Date(a.start).getTime():0, tb=b.start?new Date(b.start).getTime():0;
             return a.status==='recent' ? tb-ta : ta-tb;
         });
-        return merged;
+        return fzCapRecentMatches(merged,15);
     }
 
+    let lastEventsFetchAt=0;
     async function loadEvents(force){
         if(eventsLoading) return;
         // Admin matches hamesha foran dikhein, auto schedule peeche load ho
         eventsData=mergeAdminIntoEvents(eventsData.filter(m=>m.source==='sportscore'));
         if(currentView==='events') renderEvents();
         renderUpcomingUnderPlayer();
-        if(!force && eventsLoaded) return;
+        if(!force && eventsLoaded && Date.now()-lastEventsFetchAt<3*60*1000) return;
         if(!force){
             try{
-                const cache=JSON.parse(localStorage.getItem('fz_events_cache_v1')||'null');
-                if(cache && Date.now()-cache.ts<5*60*1000 && Array.isArray(cache.matches)){
+                const cache=JSON.parse(localStorage.getItem('fz_events_cache_v2')||'null');
+                if(cache && Array.isArray(cache.matches)){
                     eventsData=mergeAdminIntoEvents(cache.matches);
                     eventsLoaded=true;
                     if(currentView==='events') renderEvents();
                     renderUpcomingUnderPlayer();
-                    return;
+                    if(Date.now()-cache.ts<60*1000){ lastEventsFetchAt=cache.ts; return; }
+                    // purana cache dikha diya, ab peeche se taza data lao (stale-while-revalidate)
                 }
             }catch(e){}
         }
         eventsLoading=true; eventsError='';
         const sports=['cricket','football','basketball','tennis'];
+        // Live+recent widget feed ke saath aaj/kal ke fixtures bhi, taake aane wale match bhi aayein
+        const fixtureDates=[0,1].map(d=>new Date(Date.now()+d*24*3600*1000).toISOString().slice(0,10));
+        const jobs=[];
+        sports.forEach(sp=>{
+            jobs.push({sport:sp,kind:'widget',url:'https://sportscore.com/api/widget/matches/?sport='+sp+'&limit=50&src=livetvfz.github.io'});
+            fixtureDates.forEach(dt=>jobs.push({sport:sp,kind:'fixtures',url:'https://sportscore.com/api/v1/fixtures/?sport='+sp+'&date='+dt+'&limit=50&src=livetvfz.github.io'}));
+        });
         try{
-            const results=await Promise.allSettled(sports.map(sp=>
-                fetch('https://sportscore.com/api/widget/matches/?sport='+sp+'&limit=50&src=livetvfz.github.io')
+            const results=await Promise.allSettled(jobs.map(job=>
+                fetch(job.url)
                     .then(r=>{ if(!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-                    .then(data=>({sport:sp,matches:(data&&Array.isArray(data.matches))?data.matches:[]}))
+                    .then(data=>{
+                        const arr=Array.isArray(data)?data:((data&&(data.matches||data.fixtures||data.results||data.data))||[]);
+                        return {sport:job.sport,kind:job.kind,matches:Array.isArray(arr)?arr:[]};
+                    })
             ));
             let auto=[], okCount=0;
             results.forEach(r=>{
-                if(r.status==='fulfilled'){ okCount++; r.value.matches.forEach(raw=>{ const m=normalizeSportScoreMatch(raw,r.value.sport); if(m) auto.push(m); }); }
+                if(r.status!=='fulfilled') return;
+                okCount++;
+                r.value.matches.forEach(raw=>{
+                    const m=normalizeSportScoreMatch(raw,r.value.sport);
+                    if(!m) return;
+                    // Fixtures se sirf live/aane wale lo — purane widget feed se hi kaafi hain
+                    if(r.value.kind==='fixtures' && m.status==='recent') return;
+                    auto.push(m);
+                });
             });
             if(okCount===0) throw new Error('schedule source unavailable');
+            auto=fzDedupeAutoMatches(auto);
             eventsData=mergeAdminIntoEvents(auto);
-            eventsLoaded=true;
-            try{ localStorage.setItem('fz_events_cache_v1',JSON.stringify({ts:Date.now(),matches:auto})); }catch(e){}
+            eventsLoaded=true; lastEventsFetchAt=Date.now();
+            try{ localStorage.setItem('fz_events_cache_v2',JSON.stringify({ts:Date.now(),matches:auto})); }catch(e){}
         }catch(e){
-            eventsError='Automatic schedule abhi load nahi ho saka. Admin se add kiye gaye matches neeche dikh rahe hain.';
-            eventsData=mergeAdminIntoEvents([]);
+            if(!eventsLoaded) eventsError='Automatic schedule abhi load nahi ho saka. Admin se add kiye gaye matches neeche dikh rahe hain.';
+            eventsData=mergeAdminIntoEvents(eventsData.filter(m=>m.source==='sportscore'));
         }finally{
             eventsLoading=false;
             if(currentView==='events') renderEvents();
             renderUpcomingUnderPlayer();
         }
     }
+    // Match list khud har 4 minute baad taza ho — page reload/refresh dabane ki zaroorat nahi
+    setInterval(()=>{
+        if(document.hidden) return;
+        if(Date.now()-lastEventsFetchAt<3*60*1000) return;
+        const sc=document.getElementById('scrollArea');
+        const keepTop=sc?sc.scrollTop:0;
+        Promise.resolve(loadEvents(true)).then(()=>{ if(sc && currentView==='events') sc.scrollTop=keepTop; });
+    },4*60*1000);
+    document.addEventListener('visibilitychange',()=>{
+        if(!document.hidden && Date.now()-lastEventsFetchAt>4*60*1000) loadEvents(true);
+    });
 
     function eventCounts(){
         const bySport={all:eventsData.length}, byStatus={all:0,live:0,recent:0,upcoming:0};
@@ -2227,7 +2309,7 @@
             mid='<div class="match-live">● LIVE</div>'+score+(m.statusText?'<div class="match-date">'+fzEsc(m.statusText)+'</div>':'');
         }else if(m.start){
             const d=new Date(m.start);
-            mid='<div class="match-time">'+fzEsc(d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</div><div class="match-date">'+fzEsc(d.toLocaleDateString([],{day:'2-digit',month:'2-digit',year:'numeric'}))+'</div>';
+            mid='<div class="match-time">'+fzEsc(d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}))+'</div><div class="match-date">'+fzEsc(d.toLocaleDateString([],{weekday:'short',day:'2-digit',month:'short'}))+'</div>';
             if(m.status==='recent'&&m.homeScore!==''&&m.awayScore!=='') mid+='<div class="match-score">'+fzEsc(m.homeScore)+' - '+fzEsc(m.awayScore)+'</div>';
         }else mid='<div class="match-time">Schedule</div>';
         const cd=m.status==='upcoming'?countdownText(m.start):'';
@@ -2297,7 +2379,7 @@
     function channelLogoHtml(ch){
         if (ch.logoUrl) {
             const fb = ch.flag && ch.flag !== '🌍' ? ch.flag : '<span class="sport-logo-fallback">'+fzEsc(fzInitials(ch.name))+'</span>';
-            return '<img src="'+fzEsc(ch.logoUrl)+'" alt="" loading="lazy" onerror="this.outerHTML=\''+fb.replace(/'/g,"\\'")+'\'">';
+            return '<img src="'+fzEsc(ch.logoUrl)+'" alt="" loading="lazy" decoding="async" onerror="this.outerHTML=\''+fb.replace(/'/g,"\\'")+'\'">';
         }
         if (ch.icon && ch.icon.indexOf('<img') === 0) return ch.icon;
         if (ch.flag && ch.flag !== '🌍') return ch.flag;
@@ -2305,6 +2387,19 @@
     }
     // Match ke liye site par pehle se maujood sports channels, mutaliqa sport wale pehle.
     // Ye sirf site ke channels hain — ye daawa nahi ke yehi match in par chalega.
+    // Sports channels ki bunyadi list ek baar chhan kar cache karo —
+    // har match kholne par poori 10,500 wali list dobara nahi chhanti
+    let sportsChanBaseCache={len:-1,list:[]};
+    function sportsChanBase(){
+        if(sportsChanBaseCache.len===allChannels.length) return sportsChanBaseCache.list;
+        const list=[];
+        allChannels.forEach((c,i)=>{
+            if(String(c.category||'').toLowerCase().includes('sport')&&c.url&&!c.isYtChannel)
+                list.push({c:c,i:i,name:String(c.name||'').toLowerCase()});
+        });
+        sportsChanBaseCache={len:allChannels.length,list:list};
+        return list;
+    }
     function matchSportsChannels(m){
         const keywords={
             cricket:['cricket','willow','ptv sports','a sports','ten sports','star sports','sony sports','sky sports','fox sports','supersport'],
@@ -2314,20 +2409,31 @@
         };
         const words=keywords[m.sport]||['sports','espn','sky sports','bein'];
         const teamWords=(String(m.home||'')+' '+String(m.away||'')).toLowerCase().split(/[^a-z]+/).filter(w=>w.length>3);
-        return allChannels
-            .filter(c=>String(c.category||'').toLowerCase().includes('sport')&&c.url&&!c.isYtChannel)
-            .map((c,i)=>{
-                const name=String(c.name||'').toLowerCase();
+        return sportsChanBase()
+            .map(x=>{
                 let score=0;
-                words.forEach((w,wi)=>{ if(name.includes(w)) score+=100-wi; });
-                teamWords.forEach(w=>{ if(name.includes(w)) score+=40; });
-                if(c.logoUrl) score+=5;
-                return {c:c,i:i,score:score};
+                words.forEach((w,wi)=>{ if(x.name.includes(w)) score+=100-wi; });
+                teamWords.forEach(w=>{ if(x.name.includes(w)) score+=40; });
+                if(x.c.logoUrl) score+=5;
+                return {c:x.c,i:x.i,score:score};
             })
             .sort((a,b)=>(b.score-a.score)||(a.i-b.i))
-            .slice(0,30)
+            .slice(0,45)
             .map(x=>x.c);
     }
+    // Popup mein pehle sirf 15 channel — baaki "aur dikhayein" dabane par, taake scroll halka rahe
+    let fzPopupChans=[], fzPopupShown=0;
+    function matchChannelBtnHtml(ch){
+        const idx=allChannels.indexOf(ch);
+        return '<button class="match-channel" onclick="playChannelByIndex('+idx+')"><span class="match-channel-logo">'+channelLogoHtml(ch)+'</span><span class="match-channel-name">'+fzEsc(ch.name)+'</span><span class="match-channel-play">▶</span></button>';
+    }
+    window.showMoreMatchChannels=function(btn){
+        const next=fzPopupChans.slice(fzPopupShown,fzPopupShown+15);
+        fzPopupShown+=next.length;
+        btn.insertAdjacentHTML('beforebegin',next.map(matchChannelBtnHtml).join(''));
+        if(fzPopupShown>=fzPopupChans.length) btn.remove();
+        else btn.innerText='⬇ Aur channels dikhayein ('+(fzPopupChans.length-fzPopupShown)+' baaki)';
+    };
     function renderSports(){
         syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
@@ -2351,7 +2457,7 @@
     }
     window.playChannelByIndex=function(idx){
         const ch=allChannels[idx]; if(!ch) return;
-        const mp=document.getElementById('matchPopup'); if(mp) mp.classList.remove('open');
+        closeMatchPopup();
         if(ch.isYtChannel||String(ch.url).startsWith('ytchannel://')) openYouTubeChannel(ch.ytTarget||String(ch.url).replace('ytchannel://',''),ch.name,false);
         else openPlayer(ch.url,ch.name,ch.urls||[ch.url]);
     };
@@ -2383,7 +2489,7 @@
         const m=eventsData.find(x=>x.id===id); if(!m) return;
         currentMatch=m;
         document.getElementById('matchPopupTitle').innerText=m.home+' vs '+m.away;
-        let sub=(m.competition||'')+(m.start?' • '+new Date(m.start).toLocaleString():'');
+        let sub=(m.competition||'')+(m.start?' • '+new Date(m.start).toLocaleString([],{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}):'');
         if(m.status==='live') sub+=' • LIVE'+((m.homeScore!==''&&m.awayScore!=='')?' • '+m.homeScore+' - '+m.awayScore:'');
         document.getElementById('matchPopupSub').innerText=sub;
         let html='';
@@ -2404,17 +2510,18 @@
                     html+='<div class="events-empty" style="margin-bottom:12px;">Sports channels abhi nahi mile.<br>Neeche Categories se channels dekh sakte hain.</div>';
                 } else {
                     html+='<div class="match-channels-heading">🏆 Sports Channels — tap karke chalayein</div>';
-                    chans.forEach(ch=>{
-                        const idx=allChannels.indexOf(ch);
-                        html+='<button class="match-channel" onclick="playChannelByIndex('+idx+')"><span class="match-channel-logo">'+channelLogoHtml(ch)+'</span><span class="match-channel-name">'+fzEsc(ch.name)+'</span><span class="match-channel-play">▶</span></button>';
-                    });
+                    fzPopupChans=chans; fzPopupShown=Math.min(15,chans.length);
+                    chans.slice(0,15).forEach(ch=>{ html+=matchChannelBtnHtml(ch); });
+                    if(chans.length>15) html+='<button class="fz-cancel" style="margin-bottom:9px;" onclick="showMoreMatchChannels(this)">⬇ Aur channels dikhayein ('+(chans.length-15)+' baaki)</button>';
                 }
             }
         }
         document.getElementById('matchPopupBody').innerHTML=html;
         document.getElementById('matchPopup').classList.add('open');
+        document.body.classList.add('fz-modal-open');
+        const box=document.querySelector('#matchPopup .fz-modal-box'); if(box) box.scrollTop=0;
     };
-    window.closeMatchPopup=function(){ document.getElementById('matchPopup').classList.remove('open'); };
+    window.closeMatchPopup=function(){ document.getElementById('matchPopup').classList.remove('open'); document.body.classList.remove('fz-modal-open'); };
     window.playMatchServer=function(i){
         if(!currentMatch||!currentMatch.servers[i]) return;
         const servers=currentMatch.servers;
@@ -2451,8 +2558,8 @@
         box.innerHTML='<div class="group-heading" style="margin-top:4px;">Upcoming Matches</div><div class="events-list">'+upcoming.map(matchCardHtml).join('')+'</div>';
     }
 
-    window.openNetworkStream=function(){ document.getElementById('networkModal').classList.add('open'); if(window.innerWidth<=768){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('active');} };
-    window.closeNetworkStream=function(){ document.getElementById('networkModal').classList.remove('open'); };
+    window.openNetworkStream=function(){ document.getElementById('networkModal').classList.add('open'); document.body.classList.add('fz-modal-open'); if(window.innerWidth<=768){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarOverlay').classList.remove('active');} };
+    window.closeNetworkStream=function(){ document.getElementById('networkModal').classList.remove('open'); document.body.classList.remove('fz-modal-open'); };
     window.playNetworkStream=function(){
         const url=(document.getElementById('networkUrl').value||'').trim();
         const name=(document.getElementById('networkName').value||'').trim()||'Network Stream';
@@ -2467,7 +2574,7 @@
     };
     window.refreshApp=function(){
         showFzToast('Refresh ho raha hai…');
-        try{ localStorage.removeItem('fz_events_cache_v1'); }catch(e){}
+        try{ localStorage.removeItem('fz_events_cache_v1'); localStorage.removeItem('fz_events_cache_v2'); }catch(e){} lastEventsFetchAt=0;
         eventsLoaded=false;
         loadEvents(true);
         loadChannels();
