@@ -1626,6 +1626,73 @@
 
 
     let allChannels = [];
+
+    // ===== Channel health: band channel chhupao, chalne wale pehle =====
+    // Peeche halka test chalta hai (list pehle dikhti hai, site hang nahi hoti).
+    // Natija yaad rehta hai: chalne wala 6 ghante, band wala 24 ghante dobara nahi aata.
+    let fzHealth={};
+    try{ fzHealth=JSON.parse(localStorage.getItem('fz_chan_health_v1'))||{}; }catch(e){ fzHealth={}; }
+    let fzHealthSaveTimer=null;
+    function fzHealthKey(ch){ return String((ch&&ch.id)||(ch&&ch.name)||'').toLowerCase(); }
+    function fzChanHealth(ch){
+        const h=fzHealth[fzHealthKey(ch)]; if(!h) return null;
+        const ttl=h.s==='ok'?6*3600*1000:24*3600*1000;
+        return (Date.now()-h.t<ttl)?h.s:null;
+    }
+    function fzMarkHealth(ch,state){
+        if(!ch) return;
+        fzHealth[fzHealthKey(ch)]={s:state,t:Date.now()};
+        if(!fzHealthSaveTimer) fzHealthSaveTimer=setTimeout(()=>{
+            fzHealthSaveTimer=null;
+            try{
+                const keys=Object.keys(fzHealth);
+                if(keys.length>600) keys.sort((a,b)=>fzHealth[a].t-fzHealth[b].t).slice(0,keys.length-600).forEach(k=>delete fzHealth[k]);
+                localStorage.setItem('fz_chan_health_v1',JSON.stringify(fzHealth));
+            }catch(e){}
+        },800);
+    }
+    const fzProbing={};
+    function fzProbeUrl(url){
+        if(!/^https:/i.test(url||'')) return Promise.resolve(false); // https site par http stream browser rokta hai
+        const ctl=('AbortController' in window)?new AbortController():null;
+        const t=ctl?setTimeout(()=>ctl.abort(),5000):null;
+        return fetch(url,ctl?{signal:ctl.signal}:undefined).then(r=>{
+            if(!r.ok) return false;
+            const ct=String(r.headers.get('content-type')||'');
+            if(/video|audio|mpegurl/i.test(ct)&&!/text\/html/i.test(ct)) { if(r.body&&r.body.cancel) r.body.cancel().catch(()=>{}); return true; }
+            return r.text().then(txt=>txt.indexOf('#EXTM3U')>-1).catch(()=>false);
+        }).catch(()=>false).finally(()=>{ if(t) clearTimeout(t); });
+    }
+    function fzProbeChannel(ch){
+        const key=fzHealthKey(ch);
+        if(fzProbing[key]) return fzProbing[key];
+        const urls=[...new Set((ch.urls||[ch.url]).filter(Boolean))].sort((a,b)=>((/^https:/i.test(b)?1:0)-(/^https:/i.test(a)?1:0))).slice(0,4);
+        const run=(i)=>{
+            if(i>=urls.length){ fzMarkHealth(ch,'dead'); return Promise.resolve('dead'); }
+            return fzProbeUrl(urls[i]).then(ok=>{
+                if(!ok) return run(i+1);
+                // jo link chala woh pehle rakho, player seedha usi se khulega
+                ch.urls=[urls[i],...(ch.urls||[]).filter(u=>u!==urls[i])]; ch.url=urls[i];
+                fzMarkHealth(ch,'ok'); return 'ok';
+            });
+        };
+        fzProbing[key]=run(0).then(st=>{ delete fzProbing[key]; return st; });
+        return fzProbing[key];
+    }
+    // List peeche test karo, ek saath sirf 6 — phone hang nahi hoga
+    function fzProbeList(chans,onEach){
+        const queue=chans.filter(ch=>!fzChanHealth(ch));
+        let idx=0,active=0;
+        const next=()=>{
+            while(active<6&&idx<queue.length){
+                const ch=queue[idx++]; active++;
+                fzProbeChannel(ch).then(st=>{ active--; if(onEach) onEach(ch,st); next(); });
+            }
+        };
+        next();
+        return queue.length;
+    }
+    let fzPlayingChan=null;
     let currentList = [];
     let renderedCount = 0;
     const BATCH_SIZE = 100;
@@ -2258,6 +2325,7 @@
             showPlayerStatus('This link is not working. Trying a backup link...', false, true);
             setTimeout(() => { if (playerState.generation === generation) tryPlayerStream(); }, 150);
         } else {
+            if(fzPlayingChan) fzMarkHealth(fzPlayingChan,'dead');
             showPlayerStatus('This channel is not playing right now. It may be offline or blocked by its source. Please try again or choose another channel.', true, false);
         }
     }
@@ -2280,6 +2348,7 @@
 
         video.onplaying = video.oncanplay = () => {
             playerState.started = true;
+            if(fzPlayingChan) fzMarkHealth(fzPlayingChan,'ok');
             clearPlayerTimer();
             hidePlayerStatus();
         };
@@ -3185,7 +3254,8 @@
                 if((x.c.urls||[x.c.url]).some(u=>/^https:/i.test(u||''))) score+=30; else score-=60;
                 return {c:x.c,i:x.i,score:score};
             })
-            .sort((a,b)=>(b.score-a.score)||(a.i-b.i))
+            .filter(x=>fzChanHealth(x.c)!=='dead')
+            .sort((a,b)=>(((fzChanHealth(b.c)==='ok')?1:0)-((fzChanHealth(a.c)==='ok')?1:0))||(b.score-a.score)||(a.i-b.i))
             .slice(0,45)
             .map(x=>x.c);
     }
@@ -3202,14 +3272,32 @@
         if(fzPopupShown>=fzPopupChans.length) btn.remove();
         else btn.innerText='⬇ Aur channels dikhayein ('+(fzPopupChans.length-fzPopupShown)+' baaki)';
     };
+
+    let fzPopupAll=[];
+    function fzRenderPopupChans(m){
+        const box=document.getElementById('matchChanBox'); if(!box) return;
+        const ok=fzPopupAll.filter(ch=>fzChanHealth(ch)==='ok');
+        const unknown=fzPopupAll.filter(ch=>!fzChanHealth(ch));
+        fzPopupChans=ok; fzPopupShown=Math.min(15,ok.length);
+        let html='';
+        ok.slice(0,15).forEach(ch=>{ html+=matchChannelBtnHtml(ch); });
+        if(ok.length>15) html+='<button class="fz-cancel" style="margin-bottom:9px;" onclick="showMoreMatchChannels(this)">⬇ Aur channels dikhayein ('+(ok.length-15)+' baaki)</button>';
+        if(unknown.length) html+='<div class="events-empty" style="margin-bottom:12px;">Channels check ho rahe hain…</div>';
+        else if(!ok.length) html+='<div class="events-empty" style="margin-bottom:12px;">Chalne wala sports channel nahi mila.</div>';
+        box.innerHTML=html;
+        if(unknown.length) fzProbeList(unknown,()=>{
+            if(currentMatch===m&&document.getElementById('matchPopup').classList.contains('open')) fzRenderPopupChans(m);
+        });
+    }
     function renderSports(){
         syncSearchBarVisibility();
         const container=document.getElementById('dynamicViewContainer');
         document.getElementById('pageTitle').innerText='Sports';
         document.getElementById('loadMoreBtn').style.display='none';
         const q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
-        let list=allChannels.filter(c=>String(c.category||'').toLowerCase().includes('sport'));
+        let list=allChannels.filter(c=>String(c.category||'').toLowerCase().includes('sport')&&fzChanHealth(c)!=='dead');
         if(q) list=list.filter(c=>c.name.toLowerCase().includes(q));
+        list=list.map((c,i)=>({c:c,i:i})).sort((a,b)=>(((fzChanHealth(b.c)==='ok')?1:0)-((fzChanHealth(a.c)==='ok')?1:0))||(a.i-b.i)).map(x=>x.c);
         document.getElementById('totalCountBadge').innerText=list.length+' Channels';
         if(allChannels.length===0){ container.innerHTML=channelsLoadFailed?'<div class="events-empty">Channels load nahi ho sake.<br><button class="events-more-btn" onclick="loadChannels()">↻ Dobara Try Karein</button></div>':'<div class="events-empty">Channels load ho rahe hain…</div>'; if(!channelsLoading&&!channelsLoadFailed) loadChannels(); return; }
         if(list.length===0){ container.innerHTML='<div class="events-empty">Sports channels nahi mile.</div>'; return; }
@@ -3222,9 +3310,20 @@
         html+='</div>';
         if(list.length>sportsShown) html+='<button class="load-more-btn" style="display:block;" onclick="sportsShown+=120;renderSports();">⬇ Load More ('+(list.length-sportsShown)+' remaining)</button>';
         container.innerHTML=html;
+        // Dikhai dene wale pehle 60 peeche test karo — band nikle to hat jaye, scroll wahi rahe
+        fzProbeList(shown.slice(0,60),()=>{
+            if(currentView!=='sports') return;
+            clearTimeout(window.__fzSportsRerender);
+            window.__fzSportsRerender=setTimeout(()=>{
+                if(currentView!=='sports') return;
+                const sc=document.getElementById('scrollArea'); const top=sc?sc.scrollTop:0;
+                renderSports(); if(sc) sc.scrollTop=top;
+            },600);
+        });
     }
     window.playChannelByIndex=function(idx){
         const ch=allChannels[idx]; if(!ch) return;
+        fzPlayingChan=ch;
         closeMatchPopup();
         if(ch.isYtChannel||String(ch.url).startsWith('ytchannel://')) openYouTubeChannel(ch.ytTarget||String(ch.url).replace('ytchannel://',''),ch.name,false);
         else openPlayer(ch.url,ch.name,ch.urls||[ch.url]);
@@ -3273,14 +3372,9 @@
                 html+='<div class="events-empty" style="margin-bottom:12px;">Channels load ho rahe hain…</div>';
             } else {
                 const chans=matchSportsChannels(m);
-                if(chans.length===0){
-                    html+='<div class="events-empty" style="margin-bottom:12px;">Sports channels nahi mile.</div>';
-                } else {
-                    html+='<div class="match-channels-heading">🏆 Sports Channels</div>';
-                    fzPopupChans=chans; fzPopupShown=Math.min(15,chans.length);
-                    chans.slice(0,15).forEach(ch=>{ html+=matchChannelBtnHtml(ch); });
-                    if(chans.length>15) html+='<button class="fz-cancel" style="margin-bottom:9px;" onclick="showMoreMatchChannels(this)">⬇ Aur channels dikhayein ('+(chans.length-15)+' baaki)</button>';
-                }
+                html+='<div class="match-channels-heading">🏆 Sports Channels</div><div id="matchChanBox"></div>';
+                fzPopupAll=chans;
+                setTimeout(()=>fzRenderPopupChans(m),0);
             }
         }
         document.getElementById('matchPopupBody').innerHTML=html;
