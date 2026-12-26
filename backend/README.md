@@ -1,9 +1,10 @@
 # Live TV FZ — Backend (2nd Step) Tayyari
 
 ## Haal abhi
-Backend ka code tayyar hai lekin **live site se abhi juda nahi hai**, taake
-maujooda admin/publish system bilkul na toote. Jab Sir neeche wale steps se
-free Supabase project bana lenge, tab activation hoga:
+Backend 2026-12-26 ko **live site/admin se jud gaya hai** (Sir ne Supabase
+project bana kar schema chala diya tha). Agar tables par GRANT wali ijazat
+na lagi ho to schema.sql ke aakhir wali grant lines SQL Editor mein chalani
+hain, warna database parhne se rok dega. Activation se ye hua:
 
 - Asal admin login (email + password, Supabase Auth)
 - Save seedha sab visitors tak — copy-config / GitHub-commit publish khatam

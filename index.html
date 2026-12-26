@@ -728,6 +728,8 @@
         </div>
     </div>
 
+<script src="backend/backend-config.js"></script>
+<script src="backend/live-tv-backend.js"></script>
 <script>
     // --- YOUTUBE DATA API v3 CONFIGURATION ---
     const DEFAULT_YT_API_KEY = 'AIzaSyDsEyGaVx_IGHPq37epyEPUwaWN1YA_a-w';
@@ -1112,6 +1114,24 @@
             }
         }
 
+        async function syncBackendData(){
+            try{
+                if(!window.FzBackend||!FzBackend.enabled) return;
+                const data=await FzBackend.fetchPublicData();
+                if(!data) return;
+                backendMatches=data.matches||[]; backendOverrides=data.channelOverrides||[]; backendSettings=data.settings||{};
+                Object.entries(backendSettings).forEach(([k,v])=>{ if(k.startsWith('fz_')){ try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch(e){} } });
+                applyUiSettingsFromStorage(); loadCommunityLinks();
+                eventsData=mergeAdminIntoEvents(eventsData.filter(m=>m.source==='sportscore'));
+                if(currentView==='events') renderEvents();
+                renderUpcomingUnderPlayer();
+                if(allChannels.length&&backendOverrides.length){ allChannels=FzBackend.applyChannelOverrides(allChannels,backendOverrides); }
+                if(currentView==='sports') renderSports();
+                else if(currentView==='categories') renderCategories();
+                else if(currentView==='channels'){ currentList=allChannels; resetAndRender(currentList); }
+            }catch(e){ /* Backend down/grant baaki ho to site purane tareeqe se chalti rahegi */ }
+        }
+
         initPromoBannerSlider();
 
         loadCommunityLinks();
@@ -1119,6 +1139,7 @@
         loadEvents(false);
         loadChannels();
         syncRemoteConfigJson();
+        syncBackendData();
     });
 
     function loadCommunityLinks() {
@@ -1328,6 +1349,7 @@
                 });
 
             allChannels = [...featuredCustom, ...normalCustom, ...globalChannels];
+            if(window.FzBackend&&backendOverrides.length){ try{ allChannels=FzBackend.applyChannelOverrides(allChannels,backendOverrides); }catch(e){} }
             logosPromise.then(logos => {
                 if (!Array.isArray(logos) || !logos.length) return;
                 const logoMap = {};
@@ -1996,8 +2018,13 @@
     function fzSafeUrl(v){ const u=String(v||'').trim(); return /^(https?:\/\/|data:image\/)/i.test(u) ? u : ''; }
     function fzNormName(v){ return String(v||'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); }
 
+    let backendMatches=[]; let backendOverrides=[]; let backendSettings={};
     function getAdminMatches(){
         let list=[]; try{ list=JSON.parse(localStorage.getItem('fz_matches'))||[]; }catch(e){ list=[]; }
+        if(Array.isArray(backendMatches)&&backendMatches.length){
+            const bIds=new Set(backendMatches.map(m=>String(m.id)));
+            list=[...backendMatches,...list.filter(m=>!bIds.has(String(m&&m.id)))];
+        }
         if(!Array.isArray(list)) return [];
         return list.filter(m=>m && m.enabled!==false && m.home && m.away).map((m,i)=>{
             const start=m.start?new Date(m.start):null;

@@ -83,3 +83,9 @@ create policy "admin write settings" on public.fz_settings
 drop policy if exists "admin health checks" on public.fz_health_checks;
 create policy "admin health checks" on public.fz_health_checks
   for all to authenticated using (true) with check (true);
+
+-- API roles ko ijazat (project banate waqt auto-grant band tha, is liye zaroori).
+-- RLS policies upar wali hi asal hifazat hain: visitors sirf parh sakte hain,
+-- likhna sirf login kiye admin ke liye hai.
+grant select on public.fz_matches, public.fz_channel_overrides, public.fz_settings to anon;
+grant select, insert, update, delete on public.fz_matches, public.fz_channel_overrides, public.fz_settings, public.fz_health_checks to authenticated;

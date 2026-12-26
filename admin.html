@@ -181,6 +181,36 @@
             </div>
 
 
+            <div class="dash-card" id="backendCard">
+                <h3>🗄️ Backend Login (Asal Admin)</h3>
+                <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Yahan Supabase wala <b>email + password</b> se login karein. Login ke baad <b>Match Manager</b> ke matches, <b>channel on/off + order</b> aur <b>health check</b> seedha database mein save honge — sab visitors ko foran dikhenge, Publish ki zaroorat nahi. Baaki khane (channels, YouTube, banner, notice, theme, social) abhi purane <b>Publish</b> tareeqe se hi jayenge. Login na ho to sab kuch purane tareeqe se chalta rahega.</p>
+                <div id="backendStatus" style="font-size:12px; font-weight:700; margin:8px 0;">Backend status check ho raha hai…</div>
+                <div id="backendLoginForm">
+                    <div class="form-group"><label>Email</label><input type="email" id="backendEmail" placeholder="aapka email"></div>
+                    <div class="form-group"><label>Password</label><input type="password" id="backendPass" placeholder="Supabase admin password"></div>
+                    <button type="button" class="btn" onclick="backendLogin()">Backend Login</button>
+                </div>
+                <div id="backendTools" class="hidden">
+                    <button type="button" class="btn btn-secondary" onclick="backendLogout()">Backend Logout</button>
+                    <div style="margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
+                        <div style="font-size:12px; font-weight:700; margin-bottom:8px;">Channel On/Off + Order (database)</div>
+                        <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Channel ki ID likhein (website par channel ke naam ke saath wali id, maslan <b>GeoNews.pk</b>). Band kiya gaya channel sab visitors se chhup jayega. Order mein chhota number pehle aayega.</p>
+                        <div class="form-group"><label>Channel ID</label><input type="text" id="overrideChannelId" placeholder="e.g. GeoNews.pk"></div>
+                        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+                            <div class="form-group"><label>Order (number)</label><input type="number" id="overrideOrder" value="0"></div>
+                            <div class="form-group" style="display:flex; align-items:center; gap:8px; margin-top:18px;"><input type="checkbox" id="overrideEnabled" checked style="width:16px; height:16px;"><label for="overrideEnabled" style="margin:0; text-transform:none; font-size:11px;">Channel dikhayein (on)</label></div>
+                        </div>
+                        <button type="button" class="btn" onclick="saveChannelOverride()">Channel Setting Save Karein</button>
+                    </div>
+                    <div style="margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
+                        <div style="font-size:12px; font-weight:700; margin-bottom:8px;">Channel Health Check (database mein save)</div>
+                        <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Aapke custom channels ke links ek-ek karke check honge aur natija database mein save hoga. Jo server browser ko jawab na de, woh "check nahi ho saka" likha jayega — channel band nahi samjha jayega.</p>
+                        <button type="button" class="btn" onclick="runBackendHealthCheck()">Health Check Chalayein</button>
+                        <div id="healthStatus" style="font-size:11px; margin-top:8px;"></div>
+                    </div>
+                </div>
+            </div>
+
             <div class="dash-card publish-card">
                 <h3>🚀 Publish — Changes Sab Visitors Tak Bhejein</h3>
                 <div id="publishStatus" class="publish-status">Publish status check ho raha hai…</div>
@@ -564,7 +594,7 @@
                         <button class="btn" onclick="saveMatch()">Save Match</button>
                         <button class="btn btn-secondary" onclick="closeMatchForm()">Cancel</button>
                     </div>
-                    <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:10px;">Save karne ke baad upar wale <b>Publish</b> section se publish karein, tabhi match sab visitors ko dikhega.</p>
+                    <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:10px;">Backend login ho to match seedha database mein save hoga aur sab ko foran dikhega. Login na ho to purane tareeqe se upar wale <b>Publish</b> section se publish karna hoga.</p>
                 </div>
                 <div class="form-group search-box">
                     <label>🔎 Matches Search Karein</label>
@@ -642,6 +672,8 @@
         </div>
     </div>
 
+    <script src="backend/backend-config.js"></script>
+    <script src="backend/live-tv-backend.js"></script>
     <script>
         let activeQuickTab = 'popup';
 
@@ -976,6 +1008,58 @@
         }
 
 
+
+        // --- Backend (Supabase) admin ---
+        let backendUser = null;
+        function backendStatus(msg){ const el=document.getElementById('backendStatus'); if(el) el.innerHTML=msg; }
+        async function refreshBackendSession(){
+            try{
+                if(!window.FzBackend||!FzBackend.enabled){ backendStatus('⚪ Backend set nahi hai — purana Publish system chal raha hai.'); return; }
+                const session=await FzBackend.getSession();
+                backendUser=session&&session.user?session.user:null;
+                document.getElementById('backendLoginForm').classList.toggle('hidden',!!backendUser);
+                document.getElementById('backendTools').classList.toggle('hidden',!backendUser);
+                backendStatus(backendUser?'✅ Backend login hai ('+escAdmin(backendUser.email||'')+') — matches/channel setting/health check seedha database mein save honge.':'🔐 Backend login nahi hai — matches purane Publish tareeqe se jayenge. Asal login ke liye neeche email/password dein.');
+                if(backendUser) loadBackendMatches();
+            }catch(e){ backendStatus('⚠️ Backend se rabta nahi ho saka — purana system chal raha hai. ('+escAdmin(e.message||e)+')'); }
+        }
+        async function backendLogin(){
+            const email=document.getElementById('backendEmail').value.trim();
+            const pass=document.getElementById('backendPass').value;
+            if(!email||!pass){ alert('Email aur password dono likhein Sir.'); return; }
+            backendStatus('⏳ Login ho raha hai…');
+            try{ await FzBackend.signIn(email,pass); document.getElementById('backendPass').value=''; await refreshBackendSession(); alert('Backend login ho gaya Sir! Ab Match Manager ke matches seedha database mein save honge.'); }
+            catch(e){ backendStatus('❌ Login nahi hua: '+escAdmin(e.message||e)); }
+        }
+        async function backendLogout(){ try{ await FzBackend.signOut(); }catch(e){} backendUser=null; refreshBackendSession(); }
+        async function loadBackendMatches(){
+            try{
+                const rows=await FzBackend.fetchAdminMatches();
+                if(rows.length){ localStorage.setItem('fz_matches',JSON.stringify(rows)); }
+                loadMatches();
+            }catch(e){ backendStatus('⚠️ Database se matches nahi aaye: '+escAdmin(e.message||e)+' — agar grant wali ijazat baaki hai to schema ki grant lines chalani hongi.'); }
+        }
+        async function saveChannelOverride(){
+            const id=document.getElementById('overrideChannelId').value.trim();
+            if(!id){ alert('Channel ID likhein Sir.'); return; }
+            try{
+                await FzBackend.setChannelOverride(id,document.getElementById('overrideEnabled').checked,parseInt(document.getElementById('overrideOrder').value,10)||0);
+                alert('Channel setting database mein save ho gayi Sir — sab visitors par foran lagegi.');
+            }catch(e){ alert('Save nahi hua Sir: '+(e.message||e)); }
+        }
+        async function runBackendHealthCheck(){
+            const el=document.getElementById('healthStatus');
+            let streams=[]; try{ streams=JSON.parse(localStorage.getItem('fz_custom_streams'))||[]; }catch(e){}
+            const channels=streams.filter(s=>s&&s.url).map((s,i)=>({id:'custom_'+i+'_'+(s.name||''),name:s.name||'Channel',url:s.url,urls:[s.url,s.backupUrl].filter(Boolean)}));
+            if(!channels.length){ el.textContent='Pehle custom channel add karein Sir, phir health check chalega.'; return; }
+            el.textContent='⏳ Check ho raha hai… 0/'+channels.length;
+            try{
+                const rows=await FzBackend.runHealthCheck(channels,(done,total)=>{ el.textContent='⏳ Check ho raha hai… '+done+'/'+total; });
+                const ok=rows.filter(r=>r.ok).length;
+                el.textContent='✅ Health check mukammal: '+ok+'/'+rows.length+' links ne jawab diya.'+(rows.insertError?' Lekin database mein save nahi hua: '+rows.insertError:' Natija database mein save ho gaya hai.');
+            }catch(e){ el.textContent='❌ Health check nahi ho saka: '+(e.message||e); }
+        }
+
         // --- Live Events Match Manager ---
         function getMatches() {
             try { const list = JSON.parse(localStorage.getItem('fz_matches')) || []; return Array.isArray(list) ? list : []; }
@@ -1024,11 +1108,20 @@
                     servers: servers,
                     enabled: document.getElementById('matchEnabled').checked
                 };
-                if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
-                localStorage.setItem('fz_matches', JSON.stringify(list));
-                closeMatchForm();
-                loadMatches();
-                alert('Match save ho gaya Sir! Sab visitors ko dikhane ke liye upar Publish section se publish karein.');
+                const doneLocal = (msg) => { localStorage.setItem('fz_matches', JSON.stringify(list)); closeMatchForm(); loadMatches(); alert(msg); };
+                if (backendUser && window.FzBackend) {
+                    FzBackend.saveMatch(item).then(saved => {
+                        item.id = saved.id;
+                        if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
+                        doneLocal('Match database mein save ho gaya Sir — sab visitors ko foran dikhega, Publish ki zaroorat nahi.');
+                    }).catch(e => {
+                        if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
+                        doneLocal('Database mein save nahi hua (' + (e.message || e) + '). Match is browser mein save kar diya hai — Publish section se publish kar dein Sir.');
+                    });
+                } else {
+                    if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
+                    doneLocal('Match save ho gaya Sir! Backend login nahi hai, is liye sab visitors ko dikhane ke liye upar Publish section se publish karein.');
+                }
             };
             const homeFile = document.getElementById('matchHomeLogoFile').files[0];
             const awayFile = document.getElementById('matchAwayLogoFile').files[0];
@@ -1092,9 +1185,11 @@
             const list = getMatches();
             if (!list[i]) return;
             if (!confirm('Ye match delete kar dein Sir?')) return;
-            list.splice(i, 1);
-            localStorage.setItem('fz_matches', JSON.stringify(list));
-            loadMatches();
+            const item = list[i];
+            const done = () => { list.splice(i, 1); localStorage.setItem('fz_matches', JSON.stringify(list)); loadMatches(); };
+            if (backendUser && window.FzBackend && /^[0-9a-f-]{36}$/i.test(item.id || '')) {
+                FzBackend.deleteMatch(item.id).then(done).catch(e => { alert('Database se delete nahi hua Sir: ' + (e.message || e)); });
+            } else done();
         }
 
         // --- GitHub Live Sync config.json Export / Copy / Import ---
@@ -1211,6 +1306,7 @@
             loadSocialLinks();
             loadStreams();
             loadMatches();
+            refreshBackendSession();
             loadYtChannels();
             loadPromoBannersTable();
             applyAdminThemeSync();

@@ -1,7 +1,6 @@
 /*
- * Live TV FZ backend client (Supabase) — tayyar, lekin abhi LIVE site se
- * juda hua NAHI hai. Jab Sir Supabase project bana kar backend-config.js
- * bhar denge, tab index.html/admin.html mein ye file jod kar:
+ * Live TV FZ backend client (Supabase) — 2026-12-26 se LIVE site/admin se
+ * juda hua hai (backend-config.js mein Sir ka project set hai):
  *   - admin login asal email/password (Supabase Auth) se hoga,
  *   - save seedha sab visitors tak jayega (copy-config publish khatam),
  *   - match/channel on-off + order database se aayega,
@@ -44,6 +43,7 @@
         db.from('fz_settings').select('*')
       ]);
     }).then(function (r) {
+      r.forEach(function (x) { if (x.error) throw x.error; });
       return {
         matches: (r[0].data || []).map(normalizeMatch),
         channelOverrides: r[1].data || [],
@@ -81,7 +81,24 @@
   // ---- Admin (login zaroori) ----
   function signIn(email, password) {
     if (!enabled) return Promise.reject(new Error('Backend abhi set nahi hai'));
-    return init().then(function (db) { return db.auth.signInWithPassword({ email: email, password: password }); });
+    return init().then(function (db) { return db.auth.signInWithPassword({ email: email, password: password }); })
+      .then(function (r) { if (r.error) throw r.error; return r.data; });
+  }
+  function getSession() {
+    if (!enabled) return Promise.resolve(null);
+    return init().then(function (db) { return db.auth.getSession(); })
+      .then(function (r) { return (r.data && r.data.session) || null; })
+      .catch(function () { return null; });
+  }
+  // Admin ke liye saare matches (band wale bhi) — login zaroori hai warna khaali.
+  function fetchAdminMatches() {
+    if (!enabled) return Promise.resolve([]);
+    return init().then(function (db) {
+      return db.from('fz_matches').select('*').order('sort_order');
+    }).then(function (r) {
+      if (r.error) throw r.error;
+      return (r.data || []).map(normalizeMatch);
+    });
   }
   function signOut() {
     if (!enabled) return Promise.resolve();
@@ -97,24 +114,25 @@
         servers: match.servers || [], enabled: match.enabled !== false,
         sort_order: match.sortOrder || 0, updated_at: new Date().toISOString()
       };
-      if (match.id) row.id = match.id;
-      return db.from('fz_matches').upsert(row).select().single();
+      if (match.id && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(match.id)) row.id = match.id;
+      return db.from('fz_matches').upsert(row).select().single()
+        .then(function (r) { if (r.error) throw r.error; return normalizeMatch(r.data); });
     });
   }
   function deleteMatch(id) {
-    return init().then(function (db) { return db.from('fz_matches').delete().eq('id', id); });
+    return init().then(function (db) { return db.from('fz_matches').delete().eq('id', id).then(function (r) { if (r.error) throw r.error; return r; }); });
   }
   function setChannelOverride(channelId, enabledFlag, sortOrder) {
     return init().then(function (db) {
       return db.from('fz_channel_overrides').upsert({
         channel_id: channelId, enabled: enabledFlag !== false,
         sort_order: sortOrder || 0, updated_at: new Date().toISOString()
-      });
+      }).then(function (r) { if (r.error) throw r.error; return r; });
     });
   }
   function saveSetting(key, value) {
     return init().then(function (db) {
-      return db.from('fz_settings').upsert({ key: key, value: value, updated_at: new Date().toISOString() });
+      return db.from('fz_settings').upsert({ key: key, value: value, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) throw r.error; return r; });
     });
   }
 
@@ -155,8 +173,8 @@
     return next().then(function (rows) {
       if (!enabled || !rows.length) return rows;
       return init().then(function (db) { return db.from('fz_health_checks').insert(rows); })
-        .then(function () { return rows; })
-        .catch(function () { return rows; });
+        .then(function (r) { if (r.error) rows.insertError = r.error.message || 'save nahi hua'; return rows; })
+        .catch(function (e) { rows.insertError = (e && e.message) || 'save nahi hua'; return rows; });
     });
   }
 
@@ -165,7 +183,7 @@
     init: init,
     fetchPublicData: fetchPublicData,
     applyChannelOverrides: applyChannelOverrides,
-    signIn: signIn, signOut: signOut,
+    signIn: signIn, signOut: signOut, getSession: getSession, fetchAdminMatches: fetchAdminMatches,
     saveMatch: saveMatch, deleteMatch: deleteMatch,
     setChannelOverride: setChannelOverride, saveSetting: saveSetting,
     checkChannel: checkChannel, runHealthCheck: runHealthCheck
