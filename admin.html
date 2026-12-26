@@ -349,6 +349,10 @@ body{-webkit-overflow-scrolling:touch}
                     <h3>4. Banner Tasveerein — Upar Chalti Tasveerein</h3>
                     <button class="btn btn-secondary" onclick="toggleSection('bannerManagerContainer', this)" style="padding:6px 12px; font-size:11px;">+ Add Banner</button>
                 </div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:12px;">
+                    <b>Banner</b>
+                    <button type="button" class="btn" id="bannerToggleBtn" onclick="toggleBannerEnabled()" style="padding:6px 18px; font-size:12px;">ON</button>
+                </div>
                 <div id="bannerManagerContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
                     <input type="hidden" id="editBannerIndex" value="-1">
                     <div class="form-group">
@@ -684,7 +688,7 @@ body{-webkit-overflow-scrolling:touch}
             };
             reader.readAsDataURL(file);
         }
-        const PUBLISH_KEYS = ['fz_matches','fz_yt_channels','fz_custom_streams','fz_social_links','fz_promo_banners','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color','fz_adsense_publisher_id','fz_adsense_ad_slot'];
+        const PUBLISH_KEYS = ['fz_matches','fz_yt_channels','fz_custom_streams','fz_social_links','fz_promo_banners','fz_banner_enabled','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color','fz_adsense_publisher_id','fz_adsense_ad_slot'];
         // Matches apni table mein jate hain; baaki sab fz_settings mein.
         const DB_SETTING_KEYS = PUBLISH_KEYS.filter(k => k !== 'fz_matches');
         window.__fzBackendLoggedIn = false;
@@ -932,7 +936,20 @@ body{-webkit-overflow-scrolling:touch}
             return [{ src: DEFAULT_ZUBI_BANNER_SRC }];
         }
 
+        function refreshBannerToggle() {
+            const btn = document.getElementById('bannerToggleBtn');
+            if (!btn) return;
+            const on = localStorage.getItem('fz_banner_enabled') !== '0';
+            btn.textContent = on ? 'ON' : 'OFF';
+            btn.style.background = on ? '#16a34a' : '#dc2626';
+        }
+        function toggleBannerEnabled() {
+            const on = localStorage.getItem('fz_banner_enabled') !== '0';
+            localStorage.setItem('fz_banner_enabled', on ? '0' : '1');
+            refreshBannerToggle();
+        }
         function loadPromoBannersTable() {
+            refreshBannerToggle();
             const wrapper = document.getElementById('promoBannersTableWrapper');
             if (!wrapper) return;
             const list = getPromoBannersList();
