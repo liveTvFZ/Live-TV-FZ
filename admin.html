@@ -3,151 +3,75 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Live TV FZ - Official Control Center</title>
+    <title>Live TV FZ - Admin Panel</title>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
-        :root {
-            --bg-body: #020806;
-            --panel-bg: rgba(10, 30, 24, 0.75);
-            --border-color: rgba(0, 255, 128, 0.4);
-            --text-main: #ffffff;
-            --text-muted: #94a3b8;
-            --accent: #00ff88;
-            --accent-hover: #00cc6a;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --card-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 0 1px rgba(0, 255, 136, 0.2);
-            --glass-blur: blur(20px);
+        :root{
+            --bg-body:#f3f5f7; --panel-bg:#ffffff; --border-color:#d7dee6;
+            --text-main:#17202a; --text-muted:#5b6b7a; --accent:#0b6e4f;
+            --accent-hover:#095c42; --danger:#c0392b; --warning:#9a6a00;
         }
-
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-        
-        body { 
-            background-color: var(--bg-body); color: var(--text-main); 
-            min-height: 100vh; padding: 20px 15px; 
-            overflow-y: auto; overflow-x: hidden;
-            background: radial-gradient(circle at 10% 20%, rgba(0, 255, 136, 0.3) 0%, transparent 45%),
-                        radial-gradient(circle at 90% 85%, rgba(0, 180, 120, 0.25) 0%, transparent 45%),
-                        linear-gradient(135deg, #010c08 0%, #041f18 50%, #020806 100%);
-        }
-
-        .container { width: 100%; max-width: 600px; margin: 0 auto; }
-
-        .neumorph-card-login {
-            background: var(--panel-bg);
-            backdrop-filter: var(--glass-blur);
-            -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--border-color);
-            border-radius: 25px;
-            padding: 35px 25px;
-            box-shadow: 0 25px 50px rgba(0,0,0,0.7), 0 0 35px rgba(0,255,136,0.35);
-            text-align: center;
-            max-width: 420px;
-            margin: 60px auto;
-        }
-
-        .avatar-circle {
-            width: 70px; height: 70px; background: rgba(0, 255, 136, 0.1);
-            border: 1.5px solid var(--border-color);
-            border-radius: 50%; margin: 0 auto 15px auto;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 0 15px rgba(0,255,136,0.3);
-            font-size: 26px; color: var(--accent);
-        }
-
-        .neumorph-card-login h2 { font-size: 22px; font-weight: 800; color: var(--text-main); margin-bottom: 5px; text-shadow: 0 0 10px rgba(0,255,136,0.5); }
-        .neumorph-card-login p { font-size: 12px; color: var(--text-muted); margin-bottom: 25px; }
-
-        .neumorph-input-group {
-            position: relative; margin-bottom: 20px; text-align: left;
-        }
-
-        .neumorph-input {
-            width: 100%; background: rgba(0, 0, 0, 0.35); border: 1.5px solid var(--border-color);
-            padding: 14px 18px 14px 45px; border-radius: 30px;
-            font-size: 14px; color: var(--text-main); outline: none;
-            box-shadow: inset 0 2px 5px rgba(0,0,0,0.5);
-        }
-
-        .input-icon { position: absolute; left: 16px; top: 15px; font-size: 16px; color: var(--accent); }
-
-        .neumorph-btn {
-            width: 100%; background: linear-gradient(135deg, #00ff88, #00b4d8); border: none;
-            padding: 14px; border-radius: 30px; color: #000; font-size: 15px;
-            font-weight: 700; cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
-            box-shadow: 0 4px 15px rgba(0,255,136,0.5);
-            margin-top: 10px;
-        }
-
-        #adminDashboard { display: none; width: 100%; }
-
-        .dash-header { 
-            display: flex; justify-content: space-between; align-items: center; 
-            margin-bottom: 25px; background: var(--panel-bg); 
-            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-            padding: 18px 22px; border-radius: 20px; border: 1px solid var(--border-color);
-            box-shadow: var(--card-shadow);
-        }
-        
-        .dash-card {
-            background: var(--panel-bg); 
-            backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-            border: 1px solid var(--border-color);
-            border-radius: 20px;
-            padding: 22px; margin-bottom: 20px; color: var(--text-main);
-            box-shadow: var(--card-shadow);
-        }
-
-        .dash-card h3 { font-size: 15px; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 8px; margin-bottom: 0; text-shadow: 0 0 8px rgba(0,255,136,0.3); }
-        
-        .form-group { margin-bottom: 14px; text-align: left; }
-        label { display: block; font-size: 10px; font-weight: 700; color: var(--text-muted); margin-bottom: 5px; text-transform: uppercase; }
-        
-        input, select { 
-            width: 100%; background: rgba(0, 0, 0, 0.35); border: 1.5px solid var(--border-color); 
-            padding: 12px 16px; border-radius: 25px; color: var(--text-main); font-size: 13px; outline: none; 
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.4);
-        }
-        input::placeholder { color: #64748b; }
-
-        .btn { 
-            background: var(--accent); color: #000; border: none; padding: 9px 16px; 
-            border-radius: 20px; font-size: 12px; font-weight: 700; cursor: pointer; 
-            display: inline-flex; align-items: center; gap: 6px; text-decoration: none; 
-            box-shadow: 0 4px 12px rgba(0,255,136,0.4);
-        }
-        .btn-secondary { background: rgba(255,255,255,0.1); color: var(--text-main); border: 1px solid var(--border-color); }
-        .btn-danger { background: var(--danger); color: #fff; box-shadow: 0 4px 12px rgba(255,82,82,0.4); }
-
-        .hidden { display: none !important; }
-
-        /* Perfect Compact Table Styles */
-        .table-container { width: 100%; overflow-x: auto; margin-top: 15px; }
-        table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-        th, td { padding: 10px 6px; text-align: left; border-bottom: 1px solid var(--border-color); font-size: 11px; color: var(--text-main); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        th { color: var(--text-muted); font-size: 9px; text-transform: uppercase; }
-        
-        .actions-cell { display: flex; gap: 4px; align-items: center; }
-        .action-sm { padding: 4px 8px; font-size: 10px; border-radius: 12px; cursor: pointer; border: none; font-weight: 700; }
-        .edit-btn { background: var(--warning); color: #000; }
-        .del-btn { background: var(--danger); color: #fff; }
-        .empty-notice { text-align: center; color: var(--text-muted); padding: 15px; font-size: 12px; font-style: italic; }
-        .publish-card { border: 1.5px solid var(--warning); }
-        .publish-status { font-size: 12px; line-height: 1.6; padding: 10px 12px; border-radius: 14px; background: rgba(245,158,11,.12); margin: 10px 0; }
-        .publish-status.ok { background: rgba(0,255,136,.10); }
-        .steps { font-size: 11px; color: var(--text-muted); line-height: 1.7; margin: 8px 0 12px 18px; }
-        .test-box { margin-top: 10px; }
-        .test-box video { width: 100%; aspect-ratio: 16/9; background: #000; border-radius: 14px; }
-        .test-status { font-size: 11px; margin-top: 6px; color: var(--text-muted); line-height: 1.5; }
-        .search-box { margin-top: 14px; }
-        @media (max-width: 640px) {
-            body { padding: 10px 8px; }
-            .dash-card { padding: 14px; border-radius: 16px; }
-            .dash-header { flex-wrap: wrap; gap: 10px; padding: 14px; }
-            .dash-card div[style*="grid-template-columns: 1fr 1fr"] { grid-template-columns: 1fr !important; }
-            .btn { padding: 9px 12px; }
-            th, td { padding: 8px 4px; font-size: 10px; }
-            .neumorph-card-login { margin: 30px auto; padding: 26px 18px; }
+        *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+        body{background:var(--bg-body);color:var(--text-main);min-height:100vh;padding:16px 12px 40px;font-size:16px;line-height:1.55}
+        .container{width:100%;max-width:760px;margin:0 auto}
+        .neumorph-card-login{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:28px 22px;text-align:center;max-width:440px;margin:50px auto;box-shadow:0 2px 10px rgba(20,35,50,.07)}
+        .avatar-circle{width:60px;height:60px;background:#e8f3ee;border:1px solid var(--border-color);border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:26px}
+        .neumorph-card-login h2{font-size:24px;margin-bottom:4px}
+        .neumorph-card-login p{font-size:14px;color:var(--text-muted);margin-bottom:18px}
+        .neumorph-input-group{position:relative;margin-bottom:16px;text-align:left}
+        .neumorph-input{width:100%;background:#fff;border:1.5px solid #b9c6d2;padding:14px 16px 14px 44px;border-radius:10px;font-size:16px;color:var(--text-main);outline:none}
+        .input-icon{position:absolute;left:14px;top:14px;font-size:17px}
+        .neumorph-btn{width:100%;background:var(--accent);border:none;padding:15px;border-radius:10px;color:#fff;font-size:17px;font-weight:700;cursor:pointer}
+        #adminDashboard{display:none;width:100%}
+        .dash-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#fff;padding:16px 18px;border-radius:14px;border:1px solid var(--border-color)}
+        .dash-header h2{font-size:21px !important}
+        .admin-menu{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:16px 18px;margin-bottom:16px}
+        .admin-menu h3{font-size:18px;margin-bottom:4px}
+        .admin-menu p{font-size:14px;color:var(--text-muted);margin-bottom:12px}
+        .admin-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+        .admin-menu a{display:block;background:#f7f9fb;border:1px solid var(--border-color);border-radius:10px;padding:13px 14px;color:var(--text-main);text-decoration:none;font-size:15px;font-weight:700}
+        .admin-menu a small{display:block;font-weight:400;color:var(--text-muted);font-size:13px;margin-top:2px}
+        .dash-card{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:20px 18px;margin-bottom:16px;color:var(--text-main);scroll-margin-top:12px;box-shadow:0 1px 5px rgba(20,35,50,.05)}
+        .dash-card h3{font-size:19px;font-weight:800;color:var(--text-main);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+        .section-note{font-size:14.5px;color:var(--text-muted);line-height:1.6;margin:2px 0 14px}
+        .save-badge{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;margin:0 0 12px;background:#e8f3ee;color:#0b6e4f;border:1px solid #bfe0d2}
+        .save-badge.publish{background:#fff4d6;color:#7a5600;border-color:#ecd28a}
+        .save-badge.browser{background:#eef1f4;color:#42566a;border-color:#d7dee6}
+        .form-group{margin-bottom:14px;text-align:left}
+        label{display:block;font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:6px}
+        input,select,textarea{width:100%;background:#fff;border:1.5px solid #b9c6d2;padding:13px 14px;border-radius:10px;color:var(--text-main);font-size:16px;outline:none}
+        input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent)}
+        input[type=color]{height:48px;padding:5px}
+        input::placeholder{color:#8a99a8}
+        .btn{background:var(--accent);color:#fff;border:none;padding:12px 18px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;min-height:46px}
+        .btn-secondary{background:#eef1f4;color:var(--text-main);border:1px solid #c8d3dd}
+        .btn-danger{background:var(--danger);color:#fff}
+        .hidden{display:none !important}
+        .table-container{width:100%;overflow-x:auto;margin-top:14px}
+        table{width:100%;border-collapse:collapse}
+        th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border-color);font-size:14px;color:var(--text-main);vertical-align:top;word-break:break-word}
+        th{color:var(--text-muted);font-size:12.5px;text-transform:uppercase}
+        .actions-cell{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+        .action-sm{padding:8px 12px;font-size:13.5px;border-radius:8px;cursor:pointer;border:none;font-weight:700;min-height:38px}
+        .edit-btn{background:#f2b705;color:#17202a}
+        .del-btn{background:var(--danger);color:#fff}
+        .empty-notice{text-align:center;color:var(--text-muted);padding:16px;font-size:14.5px}
+        .publish-card{border:1.5px solid #ecd28a}
+        .publish-status{font-size:14.5px;line-height:1.6;padding:12px 14px;border-radius:10px;background:#fff8e1;margin:10px 0}
+        .publish-status.ok{background:#e8f3ee}
+        .steps{font-size:14.5px;color:var(--text-main);line-height:1.75;margin:8px 0 14px 20px}
+        .test-box{margin-top:12px}
+        .test-box video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
+        .test-status{font-size:14px;margin-top:8px;color:var(--text-muted);line-height:1.6}
+        .search-box{margin-top:14px}
+        @media(max-width:640px){
+            body{padding:10px 8px 34px}
+            .dash-card{padding:17px 14px}
+            .dash-header{padding:14px}
+            .admin-menu-grid{grid-template-columns:1fr}
+            .dash-card div[style*="grid-template-columns: 1fr 1fr"]{grid-template-columns:1fr !important}
+            .btn{padding:12px 14px}
+            .neumorph-card-login{margin:28px auto;padding:24px 18px}
         }
     </style>
 </head>
@@ -173,16 +97,35 @@
         <!-- Admin Dashboard -->
         <div id="adminDashboard">
             <div class="dash-header">
-                <h2 style="font-size:17px; color:var(--text-main); margin:0;">🛡️ Control Center</h2>
+                <h2>Live TV FZ — Admin Panel</h2>
                 <div style="display:flex; gap:8px; align-items:center;">
-                    <a href="index.html" class="btn btn-secondary" style="padding:7px 12px; font-size:11px;">⬅ App</a>
+                    <a href="index.html" class="btn btn-secondary" style="padding:7px 12px; font-size:11px;">⬅ Website Dekhein</a>
                     <button class="btn btn-secondary" onclick="logoutAdmin()" style="padding:7px 12px; font-size:11px;">🚪 Logout</button>
                 </div>
             </div>
 
 
+            <nav class="admin-menu" aria-label="Admin menu">
+                <h3>Menu — kahan jana hai?</h3>
+                <p>Neeche jis cheez par tap karein ge, seedha wahi khana khul jayega.</p>
+                <div class="admin-menu-grid">
+                    <a href="#backendCard">1. Backend Login<small>Asal login — matches yahin se save hote hain</small></a>
+                    <a href="#adsCard">2. Ads (AdSense)<small>Publisher ID yahan dalegi</small></a>
+                    <a href="#publishCard">3. Publish<small>Baaki changes sab tak bhejein</small></a>
+                    <a href="#noticeCard">4. Notice aur Theme<small>Elan, maintenance, rang</small></a>
+                    <a href="#bannerCard">5. Banner Tasveerein<small>Upar chalti tasveerein</small></a>
+                    <a href="#youtubeCard">6. YouTube Channels<small>YouTube channel / playlist</small></a>
+                    <a href="#channelsCard">7. Apne Channels<small>Apna channel link lagayein</small></a>
+                    <a href="#matchesCard">8. Matches<small>Match add / change karein</small></a>
+                    <a href="#socialCard">9. Social Links<small>Telegram / WhatsApp / Facebook</small></a>
+                    <a href="#securityCard">10. Password aur Key<small>Admin password, YouTube key</small></a>
+                </div>
+            </nav>
+
             <div class="dash-card" id="backendCard">
-                <h3>🗄️ Backend Login (Asal Admin)</h3>
+                <h3>1. Backend Login — Asal Admin</h3>
+                <p class="section-note">Yahan login karne ke baad matches aur channel on/off seedha database mein save hote hain — sab ko foran dikhte hain.</p>
+                <span class="save-badge">Save: Database (foran sab ko)</span>
                 <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Yahan Supabase wala <b>email + password</b> se login karein. Login ke baad <b>Match Manager</b> ke matches, <b>channel on/off + order</b> aur <b>health check</b> seedha database mein save honge — sab visitors ko foran dikhenge, Publish ki zaroorat nahi. Baaki khane (channels, YouTube, banner, notice, theme, social) abhi purane <b>Publish</b> tareeqe se hi jayenge. Login na ho to sab kuch purane tareeqe se chalta rahega.</p>
                 <div id="backendStatus" style="font-size:12px; font-weight:700; margin:8px 0;">Backend status check ho raha hai…</div>
                 <div id="backendLoginForm">
@@ -211,8 +154,22 @@
                 </div>
             </div>
 
-            <div class="dash-card publish-card">
-                <h3>🚀 Publish — Changes Sab Visitors Tak Bhejein</h3>
+            <div class="dash-card" id="adsCard">
+                <h3>2. Ads — Google AdSense</h3>
+                <p class="section-note">Jab aapki AdSense site approve ho jaye, to apni <b>Publisher ID</b> yahan dalen. ID dalne se pehle ads band rahenge aur website par koi khaali jagah nahi dikhegi.</p>
+                <span class="save-badge">Save: Backend login ho to database (foran sab ko), warna Publish</span>
+                <div id="adsStatus" style="font-size:14.5px;font-weight:700;margin:8px 0;">Ads abhi band hain — Publisher ID nahi dali gayi.</div>
+                <div class="form-group"><label>AdSense Publisher ID</label><input type="text" id="adsensePublisherId" placeholder="ca-pub-xxxxxxxxxxxxxxxx" autocomplete="off"></div>
+                <div class="form-group"><label>Ad Unit ID (agar AdSense se banaya ho, warna khaali chhodein)</label><input type="text" id="adsenseAdSlot" placeholder="1234567890" autocomplete="off"></div>
+                <button type="button" class="btn" onclick="saveAdsenseSettings()">Ads Setting Save Karein</button>
+                <button type="button" class="btn btn-danger" onclick="clearAdsenseSettings()">Ads Band Karein (ID Hatayein)</button>
+                <p class="section-note" style="margin-top:12px;">Note: Ad par click karne ka lalach dena ya khud click karna AdSense ke rules ke khilaf hai — aisa karne se account band ho sakta hai. Ads sirf approve shuda site par chalte hain. Agar Ad Unit ID khaali chhodein to AdSense account mein <b>Auto ads</b> ON karna hoga, warna sirf Publisher ID se ad nahi aayega.</p>
+            </div>
+
+            <div class="dash-card publish-card" id="publishCard">
+                <h3>3. Publish — Baaki Changes Sab Tak Bhejein</h3>
+                <p class="section-note">Jo cheezein database mein nahi jati (channels, YouTube, banner, notice, theme, social), unhein sab visitors tak bhejne ke liye ye steps karne hote hain.</p>
+                <span class="save-badge publish">Save: Publish karne par sab ko</span>
                 <div id="publishStatus" class="publish-status">Publish status check ho raha hai…</div>
                 <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Admin mein save kiya gaya change pehle sirf <b>is browser</b> mein rehta hai. Sab visitors ko dikhane ke liye neeche wale steps se publish karna zaroori hai.</p>
                 <ol class="steps">
@@ -234,7 +191,10 @@
             </div>
 
             <!-- 4-Icon Quick Switcher Bar (Notice, Maint, Cache, Theme) -->
-            <div class="dash-card" id="quickIconsCard" style="padding:14px 16px;">
+            <div class="dash-card" id="noticeCard" style="padding:14px 16px;">
+                <h3>4. Notice aur Theme</h3>
+                <p class="section-note">Welcome notice, elan (announcement), maintenance mode aur website ka rang — sab yahan hai. Neeche chaar button hain, jis par tap karein ge woh khana khul jayega.</p>
+                <span class="save-badge publish">Save: Publish karne par sab ko</span>
                 <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; text-align:center;">
                     <button type="button" class="btn btn-secondary" id="tabIconPopup" onclick="selectQuickTab('popup')" style="flex-direction:column; gap:4px; padding:10px 6px; border-radius:16px;">
                         <span style="font-size:18px;">👋</span>
@@ -348,9 +308,11 @@
             </div>
 
             <!-- Clean Auto-Sliding Banner Manager (Image Only — Up to 10 Banners, No Text Field) -->
-            <div class="dash-card">
+            <div class="dash-card" id="bannerCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>🖼️ Banner Auto-Slider Manager (Up to 10)</h3>
+                    <h3>5. Banner Tasveerein — Upar Chalti Tasveerein</h3>
+                <p class="section-note">Website ke upar jo tasveerein badal-badal kar aati hain, woh yahan lagayein (zyada se zyada 10).</p>
+                <span class="save-badge publish">Save: Publish karne par sab ko</span>
                     <button class="btn btn-secondary" onclick="toggleSection('bannerManagerContainer', this)" style="padding:6px 12px; font-size:11px;">+ Add Banner</button>
                 </div>
                 <div id="bannerManagerContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -373,10 +335,12 @@
             </div>
 
             <!-- 1. YouTube Full Channel & Playlist Manager -->
-            <div class="dash-card">
+            <div class="dash-card" id="youtubeCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>▶️ YouTube Full Channel & Playlist Manager</h3>
-                    <button class="btn btn-secondary" onclick="toggleSection('ytChannelFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open Trigger</button>
+                    <h3>6. YouTube Channels</h3>
+                <p class="section-note">Apna YouTube channel ya playlist website par dikhayein.</p>
+                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                    <button class="btn btn-secondary" onclick="toggleSection('ytChannelFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <div id="ytChannelFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
                     <input type="hidden" id="editYtIndex" value="-1">
@@ -431,10 +395,12 @@
             </div>
 
             <!-- 2. Custom Streams & Pinned Channels -->
-            <div class="dash-card">
+            <div class="dash-card" id="channelsCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>📺 Custom Streams & Pinned Channels</h3>
-                    <button class="btn btn-secondary" onclick="toggleSection('streamFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open Trigger</button>
+                    <h3>7. Apne Channels — Channel Link Lagayein</h3>
+                <p class="section-note">Apna channel link yahan add karein. Backup link bhi de sakte hain — pehla band ho to doosra khud chalega. Link test bhi kar sakte hain.</p>
+                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                    <button class="btn btn-secondary" onclick="toggleSection('streamFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <div id="streamFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
                     <input type="hidden" id="editIndex" value="-1">
@@ -507,10 +473,12 @@
             </div>
 
             <!-- Live Events Match Manager -->
-            <div class="dash-card">
+            <div class="dash-card" id="matchesCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>🏆 Live Events — Match Manager</h3>
-                    <button class="btn btn-secondary" onclick="toggleSection('matchFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open Trigger</button>
+                    <h3>8. Matches — Match Manager</h3>
+                <p class="section-note">Match add karein ya automatic match ke saath apna legal link jodein. Backend login ho to match seedha database mein save hoga.</p>
+                <span class="save-badge">Save: Backend login ho to database (foran sab ko), warna Publish</span>
+                    <button class="btn btn-secondary" onclick="toggleSection('matchFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:8px;">Match ka schedule, team logo aur countdown website par automatic feed se aata hai. Yahan aap apna match add kar sakte hain, ya automatic match ke saath apne server link / official watch link jod sakte hain — bas wohi dono teamon ke naam aur wohi date rakhein, system khud jod dega. Sirf apne ya free/legal links lagayein; official link user ko official jagah le jayega, login bypass nahi hoga.</p>
                 <div id="matchFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -604,10 +572,12 @@
             </div>
 
             <!-- 3. Social & Facebook Links Manager -->
-            <div class="dash-card">
+            <div class="dash-card" id="socialCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>🌐 Social & Facebook Links Manager</h3>
-                    <button class="btn btn-secondary" onclick="toggleSection('socialFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open Trigger</button>
+                    <h3>9. Social Links — Telegram / WhatsApp / Facebook</h3>
+                <p class="section-note">Apne social account ke links yahan dalen, website ke menu mein dikhenge.</p>
+                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                    <button class="btn btn-secondary" onclick="toggleSection('socialFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <div id="socialFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
                     <input type="hidden" id="editSocialIndex" value="-1">
@@ -633,10 +603,12 @@
 
                                     <!-- App Controls Below -->
 
-            <div class="dash-card">
+            <div class="dash-card" id="ytKeyCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <h3>🔑 YouTube API Key</h3>
+                        <h3>10. YouTube API Key</h3>
+                <p class="section-note">Ye key sirf isi browser mein rehti hai, publish nahi hoti.</p>
+                <span class="save-badge browser">Save: Sirf is browser mein</span>
                         <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Sirf is browser mein rehti hai — Publish config mein nahi jati, visitors ko nahi milti.</div>
                     </div>
                     <button class="btn btn-secondary" onclick="toggleSection('ytApiVaultContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open</button>
@@ -653,10 +625,12 @@
                 </div>
             </div>
 
-            <div class="dash-card" style="border: 1px solid rgba(255, 82, 82, 0.4);">
+            <div class="dash-card" style="border: 1px solid rgba(255, 82, 82, 0.4);" id="securityCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <h3 style="color:var(--danger);">🔐 Security Credentials</h3>
+                        <h3>10. Admin Password Badlein</h3>
+                <p class="section-note">Ye password sirf isi browser ke liye hai. Asal hifazat aapke GitHub aur backend login se hai.</p>
+                <span class="save-badge browser">Save: Sirf is browser mein</span>
                         <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Ye password sirf is browser ke liye hai. Asal hifazat aapke GitHub account se hai.</div>
                     </div>
                     <button class="btn btn-secondary" onclick="toggleSection('securityFormContainer', this)" style="font-size:10px; padding:6px 12px;">Modify Password</button>
@@ -705,7 +679,7 @@
             };
             reader.readAsDataURL(file);
         }
-        const PUBLISH_KEYS = ['fz_matches','fz_yt_channels','fz_custom_streams','fz_social_links','fz_promo_banners','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color'];
+        const PUBLISH_KEYS = ['fz_matches','fz_yt_channels','fz_custom_streams','fz_social_links','fz_promo_banners','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color','fz_adsense_publisher_id','fz_adsense_ad_slot'];
         function markAdminDirty() {
             try { localStorage.setItem('fz_admin_dirty_at', new Date().toISOString()); } catch(e) {}
             updatePublishStatus();
@@ -1142,7 +1116,7 @@
             const rows = list.map((m, i) => ({ m, i })).filter(({m}) =>
                 !q || ((m.home||'') + ' ' + (m.away||'') + ' ' + (m.tournament||'')).toLowerCase().includes(q));
             if (!rows.length) {
-                wrapper.innerHTML = '<p style="font-size:12px; color:var(--text-muted); padding:10px 0;">Abhi koi match add nahi kiya. Upar "+ Open Trigger" se match add karein Sir.</p>';
+                wrapper.innerHTML = '<p style="font-size:12px; color:var(--text-muted); padding:10px 0;">Abhi koi match add nahi kiya. Upar "+ Naya Add Karein" button se match add karein, Sir.</p>';
                 return;
             }
             let html = '<table><thead><tr><th>Match</th><th>Waqt</th><th>Links</th><th>Action</th></tr></thead><tbody>';
@@ -1199,7 +1173,8 @@
                 'fz_promo_banners', 'fz_theme', 'fz_custom_themes', 'fz_ticker_text', 'fz_ticker_color',
                 'fz_announcement_text', 'fz_announcement_color', 'fz_greeting_title', 'fz_greeting_powered',
                 'fz_greeting_title_color', 'fz_greeting_powered_color', 'fz_welcome_enabled',
-                'fz_maintenance', 'fz_maintenance_msg', 'fz_maintenance_color'
+                'fz_maintenance', 'fz_maintenance_msg', 'fz_maintenance_color',
+                'fz_adsense_publisher_id', 'fz_adsense_ad_slot'
             ];
             const payload = { updatedAt: new Date().toISOString(), data: {} };
             keys.forEach(k => {
@@ -1319,7 +1294,7 @@
                 if(btnElement) btnElement.innerText = '- Close Trigger';
             } else {
                 container.classList.add('hidden');
-                if(btnElement) btnElement.innerText = '+ Open Trigger';
+                if(btnElement) btnElement.innerText = '+ Naya Add Karein';
             }
         }
 
@@ -1691,7 +1666,7 @@
             const list = getYtChannels().map((c, index) => ({ c, index })).filter(({c}) => !q || [c.name, c.target, c.category, c.country].join(' ').toLowerCase().includes(q));
             const wrapper = document.getElementById('ytChannelsTableWrapper');
             if(list.length === 0) {
-                wrapper.innerHTML = `<div class="empty-notice">No manual YouTube channels/playlists added yet. Click "+ Open Trigger" to add.</div>`;
+                wrapper.innerHTML = `<div class="empty-notice">No manual YouTube channels/playlists added yet. "+ Naya Add Karein" button dabayein.</div>`;
                 return;
             }
             let html = `<table><thead><tr><th style="width:40%;">Name</th><th style="width:35%;">ID / Handle</th><th style="width:25%;">Actions</th></tr></thead><tbody>`;
@@ -1724,6 +1699,50 @@
                 loadYtChannels();
             }
         }
+    </script>
+    <script>
+        function adsenseIdValid(v){ return /^ca-pub-\d{10,}$/.test(String(v||'').trim()); }
+        function refreshAdsenseAdmin(){
+            var id=(localStorage.getItem('fz_adsense_publisher_id')||'').trim();
+            var slot=(localStorage.getItem('fz_adsense_ad_slot')||'').trim();
+            var a=document.getElementById('adsensePublisherId'); if(a) a.value=id;
+            var b=document.getElementById('adsenseAdSlot'); if(b) b.value=slot;
+            var st=document.getElementById('adsStatus');
+            if(st) st.textContent = adsenseIdValid(id)
+                ? 'Ads ON hain — Publisher ID lagi hui hai. Website par ads tabhi aayenge jab AdSense mein site approve (Ready) hogi.'
+                : 'Ads abhi band hain — Publisher ID nahi dali gayi.';
+        }
+        async function saveAdsenseSettings(){
+            var id=(document.getElementById('adsensePublisherId').value||'').trim();
+            var slot=(document.getElementById('adsenseAdSlot').value||'').trim();
+            if(id && !adsenseIdValid(id)){ alert('Sir, Publisher ID sahi nahi lag rahi. Woh ca-pub- se shuru hoti hai, maslan ca-pub- ke baad numbers'); return; }
+            if(slot && !/^\d+$/.test(slot)){ alert('Sir, Ad Unit ID sirf numbers hoti hai. Agar nahi banaya to khaali chhod dein.'); return; }
+            localStorage.setItem('fz_adsense_publisher_id', id);
+            localStorage.setItem('fz_adsense_ad_slot', slot);
+            var viaDb=false;
+            try{
+                if(window.FzBackend && FzBackend.enabled){
+                    var user=await FzBackend.getSession();
+                    if(user){ await FzBackend.saveSetting('fz_adsense_publisher_id', id); await FzBackend.saveSetting('fz_adsense_ad_slot', slot); viaDb=true; }
+                }
+            }catch(e){}
+            refreshAdsenseAdmin();
+            alert(viaDb ? 'Ho gaya Sir! Ads setting database mein save ho gayi — sab visitors tak foran jayegi.'
+                        : 'Ho gaya Sir! Ads setting is browser mein save ho gayi. Sab visitors tak bhejne ke liye neeche Publish wala step kar dein, ya Backend Login karke dobara save karein.');
+        }
+        async function clearAdsenseSettings(){
+            localStorage.setItem('fz_adsense_publisher_id','');
+            localStorage.setItem('fz_adsense_ad_slot','');
+            try{
+                if(window.FzBackend && FzBackend.enabled){
+                    var user=await FzBackend.getSession();
+                    if(user){ await FzBackend.saveSetting('fz_adsense_publisher_id',''); await FzBackend.saveSetting('fz_adsense_ad_slot',''); }
+                }
+            }catch(e){}
+            refreshAdsenseAdmin();
+            alert('Ads band kar diye gaye hain, Sir. Agar Publish se lagaye thay to ek dafa Publish bhi kar dein.');
+        }
+        document.addEventListener('DOMContentLoaded', refreshAdsenseAdmin);
     </script>
 </body>
 </html>

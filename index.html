@@ -539,6 +539,8 @@
         .fz-input{width:100%;background:#0d1526;border:1px solid rgba(255,107,53,.5);border-radius:13px;color:#fff;padding:13px 15px;margin-bottom:11px;font-size:14px;outline:none}
         .fz-toast{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);background:#232f4a;border:1px solid #ff6b35;color:#fff;border-radius:14px;padding:12px 18px;z-index:40000;display:none;max-width:92vw;text-align:center;font-size:13px;font-weight:700}
         @media(max-width:768px){.status-filters{gap:6px}.status-btn{padding:8px 3px;font-size:12px}.match-teams{grid-template-columns:1fr auto 1fr}.match-team img,.team-fallback{width:44px;height:44px}.match-team{font-size:13px;gap:8px}.match-mid{min-width:82px}.sport-logo{width:88px;height:88px}.sports-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.header-logo-title{font-size:18px}.header-icon-btn{width:34px}}
+        .fz-ad-slot{display:none;margin:14px auto;max-width:760px;width:calc(100% - 24px);text-align:center;overflow:hidden}
+        .fz-ad-slot.on{display:block}
     </style>
 </head>
 <body>
@@ -639,6 +641,8 @@
                 <div id="upcomingUnderPlayer"></div>
             </div>
 
+            <div class="fz-ad-slot" id="adSlotPlayer" aria-label="Advertisement"></div>
+
             <div class="content-scroll" id="scrollArea">
                 <div class="top-bar" id="searchTopBar" style="display:none;">
                     <div class="search-box-wrapper">
@@ -664,6 +668,8 @@
                         <div style="color: var(--text-muted); text-align: center; padding: 50px; grid-column: 1/-1;">Loading channels...</div>
                     </div>
                 </div>
+
+                <div class="fz-ad-slot" id="adSlotHome" aria-label="Advertisement"></div>
 
                 <button class="load-more-btn" id="loadMoreBtn" onclick="loadMoreChannels()">⬇ Load More Channels</button>
             </div>
@@ -1102,7 +1108,7 @@
                     }
                 });
                 if (changed) {
-                    applyUiSettingsFromStorage();
+                    applyUiSettingsFromStorage(); initAdsense();
                     loadCommunityLinks();
                     eventsData = mergeAdminIntoEvents(eventsData.filter(m => m.source === 'sportscore'));
                     if (currentView === 'events') renderEvents();
@@ -1114,6 +1120,39 @@
             }
         }
 
+        // --- Google AdSense (Step 3) ---
+        // Ads sirf tab chalte hain jab Sir admin mein apni asal Publisher ID dalen.
+        // ID na ho to kuch load nahi hota aur khaali jagah bhi nahi dikhti.
+        let fzAdsenseStarted=false;
+        function initAdsense(){
+            if(fzAdsenseStarted) return;
+            var pub=''; var slot='';
+            try{ pub=(localStorage.getItem('fz_adsense_publisher_id')||'').trim(); slot=(localStorage.getItem('fz_adsense_ad_slot')||'').trim(); }catch(e){}
+            if(!/^ca-pub-\d{10,}$/.test(pub)) return;
+            fzAdsenseStarted=true;
+            var sc=document.createElement('script');
+            sc.async=true;
+            sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(pub);
+            sc.crossOrigin='anonymous';
+            document.head.appendChild(sc);
+            if(/^\d+$/.test(slot)){
+                ['adSlotHome','adSlotPlayer'].forEach(function(id){
+                    var box=document.getElementById(id); if(!box) return;
+                    var ins=document.createElement('ins');
+                    ins.className='adsbygoogle';
+                    ins.style.display='block';
+                    ins.setAttribute('data-ad-client',pub);
+                    ins.setAttribute('data-ad-slot',slot);
+                    ins.setAttribute('data-ad-format','auto');
+                    ins.setAttribute('data-full-width-responsive','true');
+                    box.appendChild(ins);
+                    box.classList.add('on');
+                    try{ (window.adsbygoogle=window.adsbygoogle||[]).push({}); }catch(e){}
+                });
+            }
+            // Ad Unit ID na ho to sirf script load hota hai: AdSense console mein
+            // Auto ads ON karne se ads khud jagah bana kar aayenge.
+        }
         async function syncBackendData(){
             try{
                 if(!window.FzBackend||!FzBackend.enabled) return;
@@ -1121,7 +1160,7 @@
                 if(!data) return;
                 backendMatches=data.matches||[]; backendOverrides=data.channelOverrides||[]; backendSettings=data.settings||{};
                 Object.entries(backendSettings).forEach(([k,v])=>{ if(k.startsWith('fz_')){ try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch(e){} } });
-                applyUiSettingsFromStorage(); loadCommunityLinks();
+                applyUiSettingsFromStorage(); loadCommunityLinks(); initAdsense();
                 eventsData=mergeAdminIntoEvents(eventsData.filter(m=>m.source==='sportscore'));
                 if(currentView==='events') renderEvents();
                 renderUpcomingUnderPlayer();
