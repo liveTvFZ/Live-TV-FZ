@@ -2928,7 +2928,7 @@
         document.getElementById('totalCountBadge').innerText=allChannels.length?allChannels.length+' Channels':'Loading...';
         document.getElementById('loadMoreBtn').style.display='none';
         const catDefs=[['sports','Sports','🏆'],['news','News','📰'],['movies','Movies','🎬'],['kids','Kids','👶'],['music','Music','🎵'],['entertainment','Entertainment','🎭'],['documentary','Documentary','🌍'],['social','YouTube & Social','▶️']];
-        let html='<div class="group-heading">Categories</div><div class="group-grid">';
+        let html='<div class="group-grid">';
         catDefs.forEach(([id,name,icon])=>{
             const count=id==='social'?allChannels.filter(c=>c.category==='social'||c.isYtChannel).length:allChannels.filter(c=>String(c.category||'').toLowerCase().includes(id)).length;
             html+='<button class="group-card" onclick="setCategory(\''+id+'\',null)"><div class="group-icon">'+icon+'</div><div><div class="group-name">'+name+'</div><div class="group-count">'+count+' channels</div></div></button>';

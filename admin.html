@@ -1764,6 +1764,7 @@ input,select,textarea{border-radius:14px}
             card.dataset.pillReady='1';
             var h3=card.querySelector('h3');
             var title=h3 ? h3.textContent.trim() : ('Section '+(i+1));
+            if(h3) h3.remove();
             var body=document.createElement('div');
             body.className='pill-body';
             while(card.firstChild){ body.appendChild(card.firstChild); }
