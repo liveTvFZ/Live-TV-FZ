@@ -22,7 +22,7 @@
         .neumorph-input{width:100%;background:#0a0e12;border:1.5px solid #3d5a76;padding:14px 16px 14px 44px;border-radius:10px;font-size:16px;color:#fff;outline:none}
         .input-icon{position:absolute;left:14px;top:14px;font-size:17px}
         .neumorph-btn{width:100%;background:#1565c0;border:none;padding:14px;border-radius:10px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
-        #adminDashboard{display:none;width:100%}
+        #adminDashboard{display:block;width:100%}
         .dash-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#101418;padding:16px 18px;border-radius:14px;border:1px solid var(--border-color);border-top:5px solid #1e88e5;color:var(--text-main)}
         .dash-header h2{font-size:19px !important;color:#64b5f6}
         .admin-menu{background:#101418;border:1px solid var(--border-color);border-top:5px solid #1e88e5;border-radius:14px;padding:16px 18px;margin-bottom:16px;color:var(--text-main)}
@@ -127,29 +127,12 @@ td a,a{color:#1559c7}
 <body>
 
     <div class="container">
-        <!-- Login Section (Username column completely removed, only password remains) -->
-        <div id="loginWrapper" class="neumorph-card-login">
-            <div class="avatar-circle">📺</div>
-            <h2>Admin Login</h2>
-            <p>Live TV FZ Control Center</p>
-            <p style="font-size:11px; line-height:1.6;">Note: Ye password sirf is browser ke liye hai. Website ki asal hifazat aapke GitHub account se hai — GitHub password kisi ko na dein.</p>
-            
-            <div class="neumorph-input-group">
-                <span class="input-icon">🔒</span>
-                <input type="password" id="adminPass" class="neumorph-input" placeholder="Password">
-            </div>
-            
-            <button class="neumorph-btn" onclick="loginAdmin()">Login</button>
-            <p id="loginError" style="color:var(--danger); font-size:11px; margin-top:12px; font-weight:700;"></p>
-        </div>
-
-        <!-- Admin Dashboard -->
+        <!-- Admin Dashboard (purana password login hata diya gaya; asal login Backend Login hai) -->
         <div id="adminDashboard">
             <div class="dash-header">
                 <h2>Live TV FZ — Admin Panel</h2>
                 <div style="display:flex; gap:8px; align-items:center;">
                     <a href="index.html" class="btn btn-secondary" style="padding:7px 12px; font-size:11px;">⬅ Website Dekhein</a>
-                    <button class="btn btn-secondary" onclick="logoutAdmin()" style="padding:7px 12px; font-size:11px;">🚪 Logout</button>
                 </div>
             </div>
 
@@ -167,7 +150,6 @@ td a,a{color:#1559c7}
                     <a href="#matchesCard">7. Matches<small>Match add / change karein</small></a>
                     <a href="#socialCard">8. Social Links<small>Telegram / WhatsApp / Facebook</small></a>
                     <a href="#ytKeyCard">9. YouTube API Key<small>Key sirf is browser mein</small></a>
-                    <a href="#securityCard">10. Admin Password<small>Password badlein</small></a>
                 </div>
             </nav>
 
@@ -650,25 +632,6 @@ td a,a{color:#1559c7}
                     </div>
                 </div>
             </div>
-
-            <div class="dash-card" style="border: 1px solid rgba(255, 82, 82, 0.4);" id="securityCard">
-                <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <div>
-                        <h3>10. Admin Password Badlein</h3>
-                <p class="section-note">Ye password sirf isi browser ke liye hai. Asal hifazat aapke GitHub aur backend login se hai.</p>
-                <span class="save-badge browser">Save: Sirf is browser mein</span>
-                        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Ye password sirf is browser ke liye hai. Asal hifazat aapke GitHub account se hai.</div>
-                    </div>
-                    <button class="btn btn-secondary" onclick="toggleSection('securityFormContainer', this)" style="font-size:10px; padding:6px 12px;">Modify Password</button>
-                </div>
-                <div id="securityFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
-                    <div class="form-group">
-                        <label>New Password</label>
-                        <input type="password" id="newAdminPass" placeholder="Enter new password">
-                    </div>
-                    <button class="btn" onclick="saveCredentials()">Update Password</button>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -717,6 +680,11 @@ td a,a{color:#1559c7}
             if (window.__fzDbSyncSuppress || !DB_SETTING_KEYS.includes(k)) return;
             if (!window.__fzBackendLoggedIn) {
                 dbSyncStatus('⚠️ Backend login nahi hai — ye change sirf is browser mein hai. Sab ko dikhane ke liye upar <b>1. Backend Login</b> karein.');
+                const now = Date.now();
+                if (!window.__fzLoginWarnAt || now - window.__fzLoginWarnAt > 15000) {
+                    window.__fzLoginWarnAt = now;
+                    alert('Sir, Backend Login nahi hai — ye change sirf is browser mein save hua hai, sab visitors ko nahi dikhega. Pehle 1. Backend Login karein, phir dobara save karein.');
+                }
                 return;
             }
             __fzDbQueue[k] = v;
@@ -863,9 +831,7 @@ td a,a{color:#1559c7}
 
         window.addEventListener('DOMContentLoaded', () => {
             applyAdminThemeSync();
-            if(localStorage.getItem('fz_admin_logged') === 'true') {
-                showDashboard();
-            }
+            showDashboard();
         });
 
         const ADMIN_PRESET_THEMES = [
@@ -1237,7 +1203,6 @@ td a,a{color:#1559c7}
         }
 
         function showDashboard() {
-            document.getElementById('loginWrapper').style.display = 'none';
             document.getElementById('adminDashboard').style.display = 'block';
             ensureZubiChannelEditable();
             loadGreeting();
@@ -1396,15 +1361,6 @@ td a,a{color:#1559c7}
                 localStorage.setItem('fz_social_links', JSON.stringify(links));
                 loadSocialLinks();
             }
-        }
-
-        function saveCredentials() {
-            const p = document.getElementById('newAdminPass').value.trim();
-            if(!p) { alert('Enter new password!'); return; }
-            localStorage.setItem('fz_admin_pass', p);
-            alert('Password updated successfully!');
-            document.getElementById('securityFormContainer').classList.add('hidden');
-            document.getElementById('newAdminPass').value = '';
         }
 
         function loadTicker() {
