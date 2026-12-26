@@ -846,6 +846,36 @@
         .innings-score{font-size:21px;font-weight:900;color:#fff;white-space:nowrap}
         .innings-meta{font-size:12px;font-weight:700;color:#9db4d8;margin-top:5px}
         .scorecard-watch{width:100%;border:none;border-radius:999px;padding:11px;background:linear-gradient(90deg,#f51d2e,#ff5a3c);color:#fff;font-size:14px;font-weight:900;cursor:pointer;margin-top:8px}
+
+        /* Live Score: screenshot type list + scorecard (navy blue-red) */
+        .score-tabs{display:flex;gap:6px;margin:2px 0 10px}
+        .score-tab{flex:1;border:1px solid rgba(125,180,255,.4);background:#071633;color:#bcd6ff;border-radius:999px;padding:9px 4px;font-size:13px;font-weight:900;cursor:pointer}
+        .score-tab.active{background:linear-gradient(90deg,#f51d2e,#ff5a3c);border-color:transparent;color:#fff}
+        .score-series{font-size:12px;font-weight:900;letter-spacing:.4px;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#0d2a5e,#071633);border:1px solid rgba(59,130,246,.45);border-radius:10px;padding:9px 11px;margin:12px 0 0}
+        .score-match{display:block;width:100%;text-align:left;border:1px solid rgba(59,130,246,.3);border-top:none;background:#050f2a;color:#fff;padding:10px 12px;cursor:pointer;box-sizing:border-box}
+        .score-match:last-of-type{border-radius:0 0 12px 12px}
+        .score-match-meta{font-size:11.5px;font-weight:700;color:#9db4d8;margin-bottom:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .score-team-line{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:800;padding:3px 0}
+        .score-team-line img,.score-team-line .team-fallback{width:26px;height:26px;border-radius:6px;object-fit:contain;background:rgba(255,255,255,.08);flex:0 0 26px}
+        .score-team-line .team-fallback{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900}
+        .score-short{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+        .score-num{font-size:15px;font-weight:900;white-space:nowrap}
+        .score-num small{font-size:11px;color:#9db4d8;font-weight:700}
+        .score-status-line{font-size:12.5px;font-weight:800;color:#ff5a4e;margin-top:7px}
+        .inn-pills{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+        .inn-pill{border:1px solid rgba(125,180,255,.5);background:#071633;color:#bcd6ff;border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer}
+        .inn-pill.active{background:#1450c8;border-color:transparent;color:#fff}
+        .inn-band{display:flex;justify-content:space-between;gap:10px;background:linear-gradient(90deg,#1450c8,#0d2a5e);border-radius:10px;padding:10px 12px;font-size:14px;font-weight:900;color:#fff;margin-top:4px}
+        .bat-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+        .bat-table th{text-align:right;color:#9db4d8;font-size:11.5px;padding:8px 4px;border-bottom:1px solid rgba(125,180,255,.3)}
+        .bat-table th:first-child{text-align:left}
+        .bat-table td{text-align:right;padding:8px 4px;border-bottom:1px solid rgba(125,180,255,.14);color:#dbe8ff;vertical-align:top;white-space:nowrap}
+        .bat-table td:first-child{text-align:left;white-space:normal;min-width:110px}
+        .bat-name{font-weight:800;color:#7db4ff}
+        .bat-out{display:block;font-size:11px;color:#8fa8cc;font-weight:600;margin-top:2px}
+        .bat-runs{font-weight:900;color:#fff;font-size:14px}
+        .score-total{display:flex;justify-content:space-between;gap:10px;background:rgba(20,80,200,.25);border-radius:8px;padding:9px 12px;font-size:13px;font-weight:900;color:#fff;margin-top:8px}
+        .score-extras{display:flex;justify-content:space-between;gap:10px;padding:8px 12px 0;font-size:12.5px;font-weight:700;color:#bcd6ff}
         .hero-track{display:flex;height:100%;transition:transform .45s ease}
         .hero-slide{flex:0 0 100%;min-width:0;height:100%}
         .hero-slide .hero-card{margin:0;height:100%;box-sizing:border-box}
@@ -2492,13 +2522,15 @@
             start:start, status:status, statusText:raw.status_text||raw.statusText||'',
             homeScore:(raw.home_score!=null?raw.home_score:(raw.homeScore!=null?raw.homeScore:'')),
             awayScore:(raw.away_score!=null?raw.away_score:(raw.awayScore!=null?raw.awayScore:'')),
-            servers:[], officialUrl:'', slug:raw.slug||'',
-            venue:raw.venue||raw.ground||raw.stadium||'',
+            servers:[], officialUrl:'', slug:raw.slug||String(raw.url||'').replace(/\/$/,'').split('/').pop()||'',
+            venue:raw.venue||raw.ground||raw.stadium||'', venueCity:raw.venue_city||raw.city||'',
+            homeInnings:Array.isArray(raw.home_innings)?raw.home_innings:[], awayInnings:Array.isArray(raw.away_innings)?raw.away_innings:[],
+            resultText:raw.result_text||raw.result||raw.note||'',
             homeOvers:raw.home_overs||raw.homeOvers||'', awayOvers:raw.away_overs||raw.awayOvers||'',
             overs:raw.overs||raw.current_overs||'', target:raw.target||'',
             runRate:raw.current_run_rate||raw.run_rate||raw.crr||'',
             reqRate:raw.required_run_rate||raw.rrr||'',
-            toss:raw.toss||'', resultText:raw.result||raw.note||'' };
+            toss:raw.toss||'' };
     }
 
     function mergeAdminIntoEvents(autoList){
@@ -2767,69 +2799,184 @@
         openLiveEvents(null,true);
         loadEvents(true);
     };
-    let scoreMatchId='';
+    let scoreMatchId='', scoreTab='live', scoreInnIdx=0;
+    const scoreDetailCache={};
+    const SHORT_NAMES={'south africa':'RSA','england':'ENG','australia':'AUS','new zealand':'NZ','india':'IND','pakistan':'PAK','sri lanka':'SL','bangladesh':'BAN','west indies':'WI','afghanistan':'AFG','zimbabwe':'ZIM','ireland':'IRE','scotland':'SCO','netherlands':'NED','nepal':'NEP','united arab emirates':'UAE','oman':'OMA','namibia':'NAM','canada':'CAN','united states':'USA','usa':'USA'};
+    function shortTeamName(name){
+        const k=String(name||'').trim().toLowerCase();
+        if(SHORT_NAMES[k]) return SHORT_NAMES[k];
+        const words=String(name||'').trim().split(/\s+/).filter(Boolean);
+        if(words.length===1) return words[0].slice(0,3).toUpperCase();
+        return words.map(w=>w[0]).join('').slice(0,4).toUpperCase();
+    }
+    function latestInnings(list){
+        const arr=(Array.isArray(list)?list:[]).filter(x=>x&&(Number(x.runs)>0||Number(x.wickets)>0||parseFloat(x.overs)>0));
+        return arr.length?arr[arr.length-1]:null;
+    }
+    function scoreLine(m,side){
+        const inn=latestInnings(side==='home'?m.homeInnings:m.awayInnings);
+        if(inn) return {text:inn.runs+'-'+inn.wickets, overs:String(inn.overs||'')};
+        const part=parseScorePart(side==='home'?m.homeScore:m.awayScore);
+        if(!part||!part.main||part.main==='0/0'||part.main==='0-0') return null;
+        return {text:part.main.replace('/','-'), overs:part.overs||''};
+    }
     function parseScorePart(v){
         const t=String(v==null?'':v).trim(); if(!t) return null;
         const ov=t.match(/\((\d+(?:\.\d+)?)\s*(?:ov|overs?)?\)/i);
         const main=t.replace(/\([^)]*\)/g,'').trim();
         return {main:main, overs:ov?ov[1]:''};
     }
-    function inningsMeta(m,side){
-        const part=parseScorePart(side==='home'?m.homeScore:m.awayScore);
-        const overs=(side==='home'?m.homeOvers:m.awayOvers)||(part?part.overs:'');
+    function scoreStatusLine(m){
+        if(m.resultText) return m.resultText;
+        if(m.statusText && !/^(finished|live)$/i.test(m.statusText)) return m.statusText;
+        if(m.status==='live') return 'Live';
+        if(m.status==='recent') return 'Finished';
+        return m.start?countdownText(m.start):'';
+    }
+    function scoreMatchMeta(m){
         const bits=[];
-        if(overs) bits.push('Overs '+overs);
-        if(part&&overs){
-            const runs=parseFloat(part.main), ov=parseFloat(overs);
-            const balls=Math.floor(ov)*6+Math.round((ov-Math.floor(ov))*10);
-            if(!isNaN(runs)&&balls>0) bits.push('CRR '+(runs/(balls/6)).toFixed(2));
+        if(m.venue) bits.push(m.venueCity&&m.venue.indexOf(m.venueCity)<0?m.venueCity+', '+m.venue:m.venue);
+        else if(m.venueCity) bits.push(m.venueCity);
+        if(m.start){
+            const d=new Date(m.start);
+            if(!isNaN(d)) bits.push(d.toLocaleDateString([],{weekday:'short',day:'2-digit',month:'short'})+' • '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
         }
         return bits.join('  •  ');
     }
-    function inningsHtml(m,side){
+    function scoreTeamLine(m,side){
         const name=side==='home'?m.home:m.away, logo=side==='home'?m.homeLogo:m.awayLogo;
-        const part=parseScorePart(side==='home'?m.homeScore:m.awayScore);
-        const meta=inningsMeta(m,side);
-        return '<div class="innings"><div class="innings-head">'+teamLogoHtml(name,logo)
-            +'<div class="innings-name">'+fzEsc(name)+'</div>'
-            +'<div class="innings-score">'+fzEsc(part?part.main:'—')+'</div></div>'
-            +(meta?'<div class="innings-meta">'+fzEsc(meta)+'</div>':'')+'</div>';
+        const sc=scoreLine(m,side);
+        return '<span class="score-team-line">'+teamLogoHtml(name,logo)
+            +'<span class="score-short">'+fzEsc(shortTeamName(name))+'</span>'
+            +(sc?'<span class="score-num">'+fzEsc(sc.text)+(sc.overs?' <small>('+fzEsc(sc.overs)+' Ov)</small>':'')+'</span>':'')
+            +'</span>';
+    }
+    function scoreMatchHtml(m){
+        const meta=scoreMatchMeta(m), status=scoreStatusLine(m);
+        return '<button class="score-match" onclick="openScorecard(\''+fzEsc(m.id)+'\')">'
+            +(meta?'<span class="score-match-meta" style="display:block">'+fzEsc(meta)+'</span>':'')
+            +scoreTeamLine(m,'home')+scoreTeamLine(m,'away')
+            +(status?'<span class="score-status-line" style="display:block">'+fzEsc(status)+'</span>':'')
+            +'</button>';
+    }
+    window.setScoreTab=function(tab){ scoreTab=tab; scoreMatchId=''; renderEvents(); loadEvents(false); };
+    function scoreListHtml(){
+        const tabs=[['live','Live'],['recent','Recent'],['upcoming','Upcoming']];
+        let html='<div class="score-tabs">'+tabs.map(([id,label])=>'<button class="score-tab'+(scoreTab===id?' active':'')+'" onclick="setScoreTab(\''+id+'\')">'+label+'</button>').join('')+'</div>';
+        const list=eventsData.filter(m=>m.sport==='cricket'&&m.status===scoreTab);
+        if(!list.length) return html+'<div class="events-empty">'+(eventsLoading?'…':'—')+'</div>';
+        const groups=new Map();
+        list.forEach(m=>{ const k=m.competition||'Cricket'; if(!groups.has(k)) groups.set(k,[]); groups.get(k).push(m); });
+        groups.forEach((ms,comp)=>{
+            html+='<div class="score-series">'+fzEsc(comp)+'</div>'+ms.map(scoreMatchHtml).join('');
+        });
+        return html;
+    }
+    async function loadScoreDetail(m,force){
+        if(!m||!m.slug||m.source!=='sportscore') return;
+        const hit=scoreDetailCache[m.id];
+        if(!force&&hit&&(Date.now()-hit.ts<55*1000)) return;
+        if(hit&&hit.loading) return;
+        scoreDetailCache[m.id]={ts:hit?hit.ts:0,data:hit?hit.data:null,loading:true};
+        try{
+            const url='https://sportscore.com/api/widget/match/?sport='+encodeURIComponent(m.sport)+'&slug='+encodeURIComponent(m.slug)+'&src=livetvfz.github.io';
+            const r=await fzFetchTimeout(url,9000);
+            if(!r.ok) throw new Error('HTTP '+r.status);
+            const data=await r.json();
+            scoreDetailCache[m.id]={ts:Date.now(),data:(data&&data.match)||null,loading:false};
+        }catch(e){ scoreDetailCache[m.id]={ts:hit?hit.ts:0,data:hit?hit.data:null,loading:false}; }
+        if(scoreMode&&scoreMatchId===m.id) renderEvents();
+    }
+    function inningsTeam(m,inn,idx,total){
+        // Feed innings ke saath team ka naam nahi deta — score mila kar pehchano
+        const totalRuns=(Number(inn.batting_runs)||0)+(Number(inn.extras)||0);
+        const sides=[['home',m.home,m.homeInnings],['away',m.away,m.awayInnings]];
+        let best=null;
+        sides.forEach(([side,name,list])=>{
+            (Array.isArray(list)?list:[]).forEach(x=>{
+                const diff=Math.abs((Number(x.runs)||0)-totalRuns);
+                if(!best||diff<best.diff) best={side:side,name:name,inn:x,diff:diff};
+            });
+        });
+        if(best&&best.diff<=3) return best;
+        const side=idx%2===0?'home':'away';
+        return {side:side,name:side==='home'?m.home:m.away,inn:latestInnings(side==='home'?m.homeInnings:m.awayInnings),diff:99};
+    }
+    function battingTableHtml(inn){
+        const rows=(Array.isArray(inn.batting)?inn.batting:[]).map(b=>
+            '<tr><td><span class="bat-name">'+fzEsc(b.name||'')+(b.out?'':' *')+'</span>'
+            +'<span class="bat-out">'+fzEsc(b.dismissal||(b.out?'out':'batting'))+'</span></td>'
+            +'<td class="bat-runs">'+fzEsc(b.runs!=null?b.runs:'')+'</td><td>'+fzEsc(b.balls!=null?b.balls:'')+'</td>'
+            +'<td>'+fzEsc(b.fours!=null?b.fours:'')+'</td><td>'+fzEsc(b.sixes!=null?b.sixes:'')+'</td>'
+            +'<td>'+fzEsc(b.sr!=null?b.sr:'')+'</td></tr>').join('');
+        if(!rows) return '';
+        return '<table class="bat-table"><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>'+rows+'</tbody></table>';
+    }
+    function bowlingTableHtml(inn){
+        const rows=(Array.isArray(inn.bowling)?inn.bowling:[]).map(b=>
+            '<tr><td><span class="bat-name">'+fzEsc(b.name||'')+'</span></td>'
+            +'<td>'+fzEsc(b.overs!=null?b.overs:'')+'</td><td>'+fzEsc(b.maidens!=null?b.maidens:'')+'</td>'
+            +'<td>'+fzEsc(b.runs!=null?b.runs:'')+'</td><td class="bat-runs">'+fzEsc(b.wickets!=null?b.wickets:'')+'</td>'
+            +'<td>'+fzEsc(b.econ!=null?b.econ:'')+'</td></tr>').join('');
+        if(!rows) return '';
+        return '<table class="bat-table"><thead><tr><th>Bowler</th><th>O</th><th>M</th><th>R</th><th>W</th><th>ECON</th></tr></thead><tbody>'+rows+'</tbody></table>';
     }
     function scorecardHtml(m){
-        const extra=[];
-        if(m.target) extra.push('Target '+m.target);
-        if(m.runRate) extra.push('CRR '+m.runRate);
-        if(m.reqRate) extra.push('RRR '+m.reqRate);
-        if(m.venue) extra.push(m.venue);
-        if(m.toss) extra.push(m.toss);
-        return '<div class="scorecard"><button class="scorecard-back" onclick="closeScorecard()">‹ Live Score</button>'
-            +'<div class="scorecard-comp">'+fzEsc(m.competition||'Live Event')+'</div>'
-            +'<div class="scorecard-status">● LIVE'+(m.statusText?'  •  '+fzEsc(m.statusText):'')+'</div>'
-            +inningsHtml(m,'home')+inningsHtml(m,'away')
-            +(extra.length?'<div class="innings-meta">'+fzEsc(extra.join('  •  '))+'</div>':'')
-            +'<button class="scorecard-watch" onclick="openMatchPopup(\''+fzEsc(m.id)+'\')">▶ Watch Live</button></div>'
+        const hit=scoreDetailCache[m.id];
+        const detail=hit?hit.data:null;
+        const status=scoreStatusLine(m);
+        let html='<div class="scorecard"><button class="scorecard-back" onclick="closeScorecard()">‹ Live Score</button>'
+            +'<div class="scorecard-comp">'+fzEsc((m.home||'')+' vs '+(m.away||'')+(m.competition?' • '+m.competition:''))+'</div>'
+            +(scoreMatchMeta(m)?'<div class="score-match-meta" style="margin-top:4px">'+fzEsc(scoreMatchMeta(m))+'</div>':'')
+            +(status?'<div class="scorecard-status">'+fzEsc(status)+'</div>':'');
+        const innings=(detail&&detail.scorecard&&Array.isArray(detail.scorecard.innings))?detail.scorecard.innings.filter(x=>x&&Array.isArray(x.batting)&&x.batting.length):[];
+        if(innings.length){
+            if(scoreInnIdx>=innings.length) scoreInnIdx=innings.length-1;
+            const teams=innings.map((inn,i)=>inningsTeam(m,inn,i,innings.length));
+            html+='<div class="inn-pills">'+innings.map((inn,i)=>{
+                const ord=['1st','2nd','3rd','4th'][i]||((i+1)+'th');
+                return '<button class="inn-pill'+(i===scoreInnIdx?' active':'')+'" onclick="setScoreInnings('+i+')">'+fzEsc(shortTeamName(teams[i].name))+' ('+ord+' Inn)</button>';
+            }).join('')+'</div>';
+            const inn=innings[scoreInnIdx], team=teams[scoreInnIdx];
+            const ord=['1st','2nd','3rd','4th'][scoreInnIdx]||((scoreInnIdx+1)+'th');
+            const totRuns=team.inn?team.inn.runs:((Number(inn.batting_runs)||0)+(Number(inn.extras)||0));
+            const totWkts=team.inn?team.inn.wickets:(inn.batting||[]).filter(b=>b.out).length;
+            const overs=team.inn?String(team.inn.overs||''):'';
+            const balls=overs?(Math.floor(parseFloat(overs))*6+Math.round((parseFloat(overs)%1)*10)):0;
+            const rr=balls>0?(totRuns/(balls/6)).toFixed(2):'';
+            html+='<div class="inn-band"><span>'+fzEsc(shortTeamName(team.name))+' '+ord+' Innings</span><span>'+fzEsc(totRuns+'-'+totWkts)+(overs?' ('+fzEsc(overs)+' Ov)':'')+'</span></div>'
+                +battingTableHtml(inn)
+                +(inn.extras!=null?'<div class="score-extras"><span>Extras</span><span>'+fzEsc(inn.extras)+'</span></div>':'')
+                +'<div class="score-total"><span>Total</span><span>'+fzEsc(totRuns+'-'+totWkts)+(overs?' ('+fzEsc(overs)+' Overs'+(rr?', RR: '+rr:'')+')':'')+'</span></div>'
+                +bowlingTableHtml(inn);
+        }else{
+            // Detail abhi na aaya ho to team score wali saaf shakal
+            html+='<div class="inn-band"><span>'+fzEsc(shortTeamName(m.home))+'</span><span>'+fzEsc((scoreLine(m,'home')||{}).text||'—')+'</span></div>'
+                +'<div class="inn-band" style="margin-top:8px"><span>'+fzEsc(shortTeamName(m.away))+'</span><span>'+fzEsc((scoreLine(m,'away')||{}).text||'—')+'</span></div>'
+                +((hit&&hit.loading)?'<div class="score-extras"><span>…</span></div>':'');
+        }
+        html+='<button class="scorecard-watch" onclick="openMatchPopup(\''+fzEsc(m.id)+'\')">▶ Watch Live</button></div>'
             +'<div class="attribution">Match schedule &amp; scores: <a href="https://sportscore.com/" rel="dofollow" target="_blank">Powered by SportScore</a></div>';
+        return html;
     }
-    window.openScorecard=function(id){ scoreMatchId=id; renderEvents(); const sc=document.getElementById('scrollArea'); if(sc) sc.scrollTop=0; };
+    window.setScoreInnings=function(i){ scoreInnIdx=i; renderEvents(); };
+    window.openScorecard=function(id){
+        scoreMatchId=id; scoreInnIdx=0; renderEvents();
+        const sc=document.getElementById('scrollArea'); if(sc) sc.scrollTop=0;
+        const m=eventsData.find(x=>x.id===id); if(m) loadScoreDetail(m,false);
+    };
     window.closeScorecard=function(){ scoreMatchId=''; renderEvents(); };
-    function scoreRowHtml(m){
-        const h=parseScorePart(m.homeScore), a=parseScorePart(m.awayScore);
-        return '<button class="score-row" onclick="openScorecard(\''+fzEsc(m.id)+'\')"><span class="score-row-main">'
-            +'<span class="score-row-comp">'+fzEsc(m.competition||'Live Event')+'</span>'
-            +'<span class="score-row-team"><span>'+fzEsc(m.home)+'</span><b>'+fzEsc(h?h.main:'—')+'</b></span>'
-            +'<span class="score-row-team"><span>'+fzEsc(m.away)+'</span><b>'+fzEsc(a?a.main:'—')+'</b></span>'
-            +(m.statusText?'<span class="score-row-status">● '+fzEsc(m.statusText)+'</span>':'')
-            +'</span><span>›</span></button>';
-    }
     function liveScoreHtml(){
-        const live=eventsData.filter(m=>m.status==='live');
         if(scoreMatchId){
-            const sel=live.find(m=>m.id===scoreMatchId)||eventsData.find(m=>m.id===scoreMatchId);
-            if(sel) return scorecardHtml(sel);
+            const sel=eventsData.find(m=>m.id===scoreMatchId);
+            if(sel){
+                const hit=scoreDetailCache[sel.id];
+                if(!hit||Date.now()-hit.ts>55*1000) setTimeout(()=>loadScoreDetail(sel,false),0);
+                return scorecardHtml(sel);
+            }
             scoreMatchId='';
         }
-        if(!live.length) return '<div class="events-empty">Abhi koi live match nahi hai.</div>';
-        return live.map(scoreRowHtml).join('')
+        return scoreListHtml()
             +'<div class="attribution">Match schedule &amp; scores: <a href="https://sportscore.com/" rel="dofollow" target="_blank">Powered by SportScore</a></div>';
     }
     function heroMatches(){
