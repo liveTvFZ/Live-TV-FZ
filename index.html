@@ -789,6 +789,15 @@
         .trending-placeholder{opacity:.55;pointer-events:none}
         .card{content-visibility:auto;contain-intrinsic-size:auto 64px}
         @media(max-width:820px){.ticker-text{animation-duration:45s}}
+    
+        .news-toggle{display:flex;align-items:center;gap:10px;width:100%;margin:16px 0 0;padding:11px 14px;border-radius:999px;border:1px solid rgba(59,130,246,.5);background:#0a1a3a;color:#fff;font-size:15px;font-weight:900;font-style:italic;cursor:pointer;text-align:left}
+        .news-toggle .news-arrow{margin-left:auto;font-style:normal;color:#7db4ff}
+        .news-list{margin-top:10px;border:1px solid rgba(59,130,246,.35);border-radius:16px;background:#081633;overflow:hidden}
+        .news-line{display:block;padding:10px 13px;border-bottom:1px solid rgba(59,130,246,.18);color:#e8f1ff;text-decoration:none;font-size:13.5px;font-weight:700;line-height:1.45}
+        .news-line:last-child{border-bottom:none}
+        .news-src{color:#f51d2e;font-weight:900;font-size:11px;text-transform:uppercase;margin-right:7px}
+        .news-time{color:#7d94bd;font-size:11px;font-weight:700;margin-left:7px;white-space:nowrap}
+        .news-loading{padding:13px;color:#9db4d8;font-size:13px;font-weight:700}
     </style>
 </head>
 <body>
@@ -1565,8 +1574,7 @@
                     });
                     if (!changed) return;
                     window.__fzLogosReady=true;
-                    if (currentView === 'events') { renderEvents(); }
-                    else if (currentView === 'sports') { renderSports(); }
+                    if (currentView === 'sports') { renderSports(); }
                     else if (currentView === 'categories') { renderCategories(); }
                     else if (currentView === 'favorites') { resetAndRender(favorites); }
                     else if (currentView === 'channels') { resetAndRender(currentList); }
@@ -2585,35 +2593,66 @@
     }
 
 
-    let trendingCacheKey='', trendingCacheHtml='';
-    function trendingNewsHtml(){
-        if(!allChannels.length){
-            let ph='<div class="trending-heading">Trending News</div><div class="grid trending-grid">';
-            for(let i=0;i<6;i++) ph+='<button class="card trending-placeholder"><span class="card-left"><span class="card-icon">📰</span><span class="card-info"><span class="card-name">News</span></span></span></button>';
-            return ph+'</div>';
-        }
-        const cacheKey=allChannels.length+':'+(window.__fzLogosReady?'1':'0');
-        if(trendingCacheKey===cacheKey) return trendingCacheHtml;
-        const known=['geo news','ary news','samaa','dunya news','aaj news','express news','92 news','hum news','bol news','aaj tak','india tv','abp news','ndtv','bbc news','cnn','al jazeera','sky news','france 24','dw news'];
-        const seen=new Set(), scored=[];
-        allChannels.forEach((c,i)=>{
-            if(!String(c.category||'').toLowerCase().includes('news')||!c.url||c.isYtChannel) return;
-            const key=String(c.name||'').toLowerCase().trim();
-            if(!key||seen.has(key)) return; seen.add(key);
-            let score=0;
-            known.forEach((w,wi)=>{ if(key.includes(w)) score+=200-wi*5; });
-            if((c.urls||[c.url]).some(u=>/^https:/i.test(u||''))) score+=30; else score-=60;
-            if(c.logoUrl) score+=10;
-            scored.push({c:c,i:i,score:score});
-        });
-        const list=scored.sort((a,b)=>(b.score-a.score)||(a.i-b.i)).slice(0,12);
-        if(!list.length){ trendingCacheKey=cacheKey; trendingCacheHtml=''; return ''; }
-        let html='<div class="trending-heading">Trending News</div><div class="grid trending-grid">';
-        list.forEach(x=>{
-            html+='<button class="card" onclick="playChannelByIndex('+x.i+')"><span class="card-left"><span class="card-icon">'+channelLogoHtml(x.c)+'</span><span class="card-info"><span class="card-name">'+fzEsc(x.c.name)+'</span></span></span><span class="card-right"><span class="play-btn">▶ Play</span></span></button>';
-        });
-        trendingCacheKey=cacheKey; trendingCacheHtml=html+'</div>'; return trendingCacheHtml;
+    // Trending News: likhi hui khabrein (headlines), toggle se khulti/band hoti hain.
+    // Khabrein muft public RSS feeds se apne aap aati hain, source ke naam ke saath.
+    let trendingOpen=false, trendingItems=[], trendingLoadedAt=0, trendingLoading=false;
+    const TRENDING_FEEDS=[
+        {source:'Dawn', url:'https://www.dawn.com/feeds/home'},
+        {source:'BBC', url:'https://feeds.bbci.co.uk/news/rss.xml'},
+        {source:'Al Jazeera', url:'https://www.aljazeera.com/xml/rss/all.xml'}
+    ];
+    function newsTimeText(pub){
+        const t=new Date(pub).getTime(); if(!t) return '';
+        const mins=Math.max(1,Math.round((Date.now()-t)/60000));
+        if(mins<60) return mins+'m';
+        const h=Math.round(mins/60); if(h<24) return h+'h';
+        return Math.round(h/24)+'d';
     }
+    async function fetchHeadlines(feed){
+        // rss2json muft service RSS ko JSON mein deti hai (browser CORS ki wajah se seedha RSS nahi khulta)
+        const api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feed.url);
+        const r=await fetch(api); if(!r.ok) throw new Error('HTTP '+r.status);
+        const data=await r.json();
+        return (data.items||[]).map(it=>({title:(it.title||'').trim(), link:it.link||'', pub:it.pubDate||'', source:feed.source})).filter(x=>x.title&&/^https?:\/\//i.test(x.link));
+    }
+    async function loadTrendingNews(force){
+        if(trendingLoading) return;
+        if(!force && trendingItems.length && Date.now()-trendingLoadedAt<10*60*1000) return;
+        trendingLoading=true;
+        try{
+            const results=await Promise.allSettled(TRENDING_FEEDS.map(fetchHeadlines));
+            let items=[]; results.forEach(r=>{ if(r.status==='fulfilled') items=items.concat(r.value); });
+            const seen=new Set();
+            items=items.filter(x=>{ const k=x.title.toLowerCase(); if(seen.has(k)) return false; seen.add(k); return true; });
+            items.sort((a,b)=>(new Date(b.pub).getTime()||0)-(new Date(a.pub).getTime()||0));
+            if(items.length){ trendingItems=items.slice(0,20); trendingLoadedAt=Date.now(); }
+        }catch(e){}
+        trendingLoading=false;
+        const box=document.getElementById('trendingNewsBox');
+        if(box && trendingOpen) box.innerHTML=trendingListHtml();
+    }
+    function trendingListHtml(){
+        if(!trendingItems.length) return '<div class="news-list"><div class="news-loading">📰 …</div></div>';
+        let html='<div class="news-list">';
+        trendingItems.forEach(x=>{
+            html+='<a class="news-line" href="'+fzEsc(x.link)+'" target="_blank" rel="noopener"><span class="news-src">'+fzEsc(x.source)+'</span>'+fzEsc(x.title)+'<span class="news-time">'+fzEsc(newsTimeText(x.pub))+'</span></a>';
+        });
+        return html+'</div>';
+    }
+    window.toggleTrendingNews=function(){
+        trendingOpen=!trendingOpen;
+        const box=document.getElementById('trendingNewsBox');
+        const arrow=document.getElementById('trendingArrow');
+        if(arrow) arrow.innerText=trendingOpen?'▲':'▼';
+        if(box) box.innerHTML=trendingOpen?trendingListHtml():'';
+        if(trendingOpen) loadTrendingNews(false);
+    };
+    function trendingNewsHtml(){
+        return '<button class="news-toggle" onclick="toggleTrendingNews()">📰 Trending News<span class="news-arrow" id="trendingArrow">'+(trendingOpen?'▲':'▼')+'</span></button>'
+            +'<div id="trendingNewsBox">'+(trendingOpen?trendingListHtml():'')+'</div>';
+    }
+    // Khuli hon to har 10 minute khud taza ho jayein
+    setInterval(()=>{ if(trendingOpen && !document.hidden) loadTrendingNews(true); },10*60*1000);
 
     let eventsShown=12;
     window.showMoreEvents=function(){
