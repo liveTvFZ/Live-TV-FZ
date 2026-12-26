@@ -520,7 +520,7 @@
         #upcomingUnderPlayer .events-list{gap:10px}
         .fz-modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;justify-content:center;align-items:center;z-index:30000;padding:16px}
         .fz-modal.open{display:flex}
-        .fz-modal-box{background:#172033;border:1px solid #ff6b35;border-radius:22px;width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow-y:auto;padding:22px;color:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+        .fz-modal-box{transform:translateZ(0);background:#172033;border:1px solid #ff6b35;border-radius:22px;width:100%;max-width:520px;max-height:88vh;max-height:88dvh;overflow-y:auto;padding:22px;color:#fff;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
         body.fz-modal-open{overflow:hidden}
         body.fz-modal-open #scrollArea{overflow:hidden}
         body.fz-modal-open .ticker-text{animation-play-state:paused}
@@ -532,7 +532,7 @@
         .official-btn{display:block;text-align:center;background:linear-gradient(135deg,#ff6b35,#e64a19);color:#fff;text-decoration:none;border-radius:15px;padding:15px;font-weight:900;margin-bottom:10px}
         .match-note{background:#0d1526;border:1px solid rgba(255,107,53,.45);border-radius:15px;padding:14px 16px;text-align:center;color:#cbd5e1;line-height:1.55;font-size:13px;margin-bottom:12px}
         .match-channels-heading{font-size:14px;font-weight:900;margin:4px 0 10px}
-        .match-channel{display:flex;align-items:center;gap:12px;width:100%;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:10px 14px;margin-bottom:9px;cursor:pointer;text-align:left;content-visibility:auto;contain-intrinsic-size:auto 68px}
+        .match-channel{display:flex;align-items:center;gap:12px;width:100%;height:66px;background:#232f4a;border:1px solid rgba(255,107,53,.4);color:#fff;border-radius:15px;padding:10px 14px;margin-bottom:9px;cursor:pointer;text-align:left;box-sizing:border-box}
         .match-channel:hover{border-color:#ff6b35}
         .match-channel-logo{width:46px;height:46px;flex:0 0 auto;border-radius:50%;border:2px solid #ff6b35;background:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:22px}
         .match-channel-logo img{width:100%;height:100%;object-fit:contain;padding:5px;box-sizing:border-box}
@@ -548,7 +548,7 @@
     
         /* Performance: smooth scroll on mobile */
         *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-        .match-card,.group-card,.server-choice,.match-channel,.sport-channel{content-visibility:auto;contain-intrinsic-size:auto 90px}
+        .match-card,.group-card,.sport-channel{content-visibility:auto;contain-intrinsic-size:auto 90px}
         .match-card,.group-card{box-shadow:none!important}
         .cat-icon-svg,.nav-item.active,.nav-item:hover,.fav-btn.active{filter:none!important}
         #scrollArea{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -1919,7 +1919,7 @@
         clearPlayerTimer();
         playerState.timer = setTimeout(() => {
             if (!playerState.started) playerFailed('timeout');
-        }, 18000);
+        }, 12000);
     }
     function tryPlayerStream() {
         const video = document.getElementById('mainVideoPlayer');
@@ -1946,16 +1946,18 @@
             const promise = video.play();
             if (promise && promise.catch) {
                 promise.catch(err => {
-                    if (err && err.name === 'NotAllowedError') {
-                        clearPlayerTimer();
-                        showPlayerStatus('Tap Retry to start playing this channel.', true, false);
+                    if (err && err.name === 'NotAllowedError' && !video.muted) {
+                        video.muted = true;
+                        video.play().catch(()=>{});
+                        showPlayerStatus('Sound ke liye speaker dabayein.', false, false);
+                        setTimeout(hidePlayerStatus, 4000);
                     }
                 });
             }
         };
 
         if (window.Hls && Hls.isSupported() && /\.m3u8(\?|$)/i.test(url)) {
-            hls = new Hls({ maxBufferLength: 30, lowLatencyMode: false, manifestLoadingTimeOut: 15000, levelLoadingTimeOut: 15000, fragLoadingTimeOut: 20000 });
+            hls = new Hls({ maxBufferLength: 20, capLevelToPlayerSize: true, lowLatencyMode: false, manifestLoadingTimeOut: 10000, manifestLoadingMaxRetry: 1, levelLoadingTimeOut: 10000, levelLoadingMaxRetry: 1, fragLoadingTimeOut: 15000, fragLoadingMaxRetry: 2 });
             hls.on(Hls.Events.MANIFEST_PARSED, startPlayback);
             hls.on(Hls.Events.ERROR, (event, data) => {
                 if (!data || !data.fatal) return;
@@ -1998,6 +2000,8 @@
         const serverList = (Array.isArray(servers) && servers.length)
             ? servers.filter(sv => sv && sv.url).map((sv, i) => ({ name: sv.name || ('Server ' + (i + 1)), url: sv.url }))
             : [...new Set([url, ...(Array.isArray(urls) ? urls : [])].filter(Boolean))].slice(0, 8).map((u, i) => ({ name: 'Link ' + (i + 1), url: u }));
+        // https link pehle: https website par http stream browser rok deta hai
+        serverList.sort((a,b)=>((/^https:/i.test(b.url)?1:0)-(/^https:/i.test(a.url)?1:0)));
         const allUrls = serverList.map(sv => sv.url);
         const startIdx = Math.min(Math.max(startIndex || 0, 0), Math.max(allUrls.length - 1, 0));
         playerState = { urls: allUrls, servers: serverList, index: startIdx, title: title, timer: null, started: false, recoveries: 0, generation: playerState.generation + 1, failing: false };
@@ -2427,6 +2431,7 @@
                 words.forEach((w,wi)=>{ if(x.name.includes(w)) score+=100-wi; });
                 teamWords.forEach(w=>{ if(x.name.includes(w)) score+=40; });
                 if(x.c.logoUrl) score+=5;
+                if((x.c.urls||[x.c.url]).some(u=>/^https:/i.test(u||''))) score+=30; else score-=60;
                 return {c:x.c,i:x.i,score:score};
             })
             .sort((a,b)=>(b.score-a.score)||(a.i-b.i))
