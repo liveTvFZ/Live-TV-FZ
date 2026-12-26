@@ -11,6 +11,11 @@ AJAR="$ANDROID_HOME/platforms/android-34/android.jar"
 KEYSTORE="${KEYSTORE:-$HOME/.livetvfz-release.keystore}"
 OUT="${OUT:-../Live-TV-FZ.apk}"
 rm -rf build && mkdir -p build/classes build/dex build/res-compiled
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  if [ ! -f "res/mipmap-$d/ic_launcher.png" ] && [ -f "res/mipmap-$d/ic_launcher.png.b64" ]; then
+    base64 -d "res/mipmap-$d/ic_launcher.png.b64" > "res/mipmap-$d/ic_launcher.png"
+  fi
+done
 "$BT/aapt2" compile --dir res -o build/res-compiled/res.zip
 "$BT/aapt2" link -o build/unsigned.apk -I "$AJAR" --manifest AndroidManifest.xml \
   --java build/gen build/res-compiled/res.zip
