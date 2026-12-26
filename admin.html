@@ -87,6 +87,41 @@
             .btn{padding:12px 14px}
             .neumorph-card-login{margin:28px auto;padding:24px 18px}
         }
+/* ===== Pill bar list look (Sir ki image jaisa, medium size) ===== */
+:root{--bg-body:#f4f6fb;--panel-bg:#ffffff;--border-color:#d7e0ec;--text-main:#14213d;--text-muted:#475569;--accent:#1559c7;--accent-hover:#0f47a3;--danger:#d92d20}
+body{background:#f4f6fb;color:#14213d}
+.admin-menu{display:none !important}
+.dash-header{background:#fff;border:1px solid #d7e0ec;border-top:5px solid #1559c7;color:#14213d;border-radius:18px}
+.dash-header h2{color:#14275c !important}
+.neumorph-card-login{background:#fff;border-color:#d7e0ec;color:#14213d}
+.neumorph-card-login h2{color:#14275c}
+.neumorph-card-login p{color:#475569}
+.avatar-circle{background:#e8f0fe;border-color:#c7d8f5}
+.neumorph-input{background:#fff;border-color:#b9c6d6;color:#14213d}
+.dash-card{background:transparent;border:none;border-top:none;padding:0;margin-bottom:12px;color:#14213d;box-shadow:none}
+.pill-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:12px 22px;border:none;border-radius:999px;color:#fff;font-size:16px;font-weight:700;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(20,39,92,.18);line-height:1.3}
+.pill-bar .pill-arrow{flex:0 0 auto;font-size:14px;opacity:.95}
+.pill-body{display:none;background:#fff;border:1px solid #d7e0ec;border-radius:20px;padding:16px;margin-top:10px;color:#14213d}
+.dash-card.open .pill-body{display:block}
+.pill-body h3{color:#14275c}
+.section-note{color:#475569}
+.save-badge{background:#e8f0fe;color:#0f47a3;border-color:#c7d8f5}
+.save-badge.publish{background:#fdeceb;color:#b42318;border-color:#f5c6c2}
+.save-badge.browser{background:#eef2f7;color:#334155;border-color:#d7e0ec}
+label{color:#14213d}
+input,select,textarea{background:#fff;border-color:#b9c6d6;color:#14213d}
+input::placeholder,textarea::placeholder{color:#7a8aa0}
+select option{background:#fff;color:#14213d}
+.btn{background:#1559c7;color:#fff}
+.btn-secondary{background:#e8f0fe;color:#0f47a3;border:1px solid #c7d8f5}
+.btn-danger{background:#d92d20;color:#fff}
+th{color:#0f47a3}
+th,td{color:#14213d;border-bottom-color:#e2e8f0}
+td a,a{color:#1559c7}
+.empty-notice,.test-status{color:#475569}
+.publish-status{background:#fdeceb;color:#7a271a}
+.publish-status.ok{background:#e8f0fe}
+@media(max-width:640px){.pill-bar{min-height:54px;padding:11px 20px;font-size:15.5px}.pill-body{padding:14px}}
 </style>
 </head>
 <body>
@@ -1678,83 +1713,58 @@
     </script>
 
     <script>
-    // Sirf jahan trigger nahi tha wahan purane style ka trigger; jahan pehle se hai wahan double nahi.
+    // Pill bar list: har section ek gol rang-biranga bar, tap = khule, ek waqt mein ek hi khula.
     (function(){
-        function setupCards(){
-            document.querySelectorAll('#adminDashboard .dash-card').forEach(function(card){
-                if(card.dataset.triggerReady) return;
-                card.dataset.triggerReady = '1';
-                // Badge/note header flex row se bahar nikalo taake text par na charhe
-                var headerDiv = card.querySelector(':scope > div[style*="justify-content:space-between"]');
-                if(headerDiv){
-                    var note = headerDiv.querySelector(':scope > .section-note');
-                    var badge = headerDiv.querySelector(':scope > .save-badge');
-                    var after = headerDiv;
-                    [note, badge].forEach(function(n){
-                        if(n){ after.after(n); after = n; }
-                    });
-                }
-                // Pehle se trigger hai? (purana toggleSection button ya Notice ke icon button)
-                var existing = card.querySelector('button[onclick*="toggleSection"], button[onclick*="selectQuickTab"]');
-                if(existing) return; // wohi ek trigger kaafi hai, double nahi
-                // Trigger nahi tha: purane same style ka chhota trigger lagao
-                var h3 = card.querySelector(':scope > h3');
-                if(!h3) return;
-                var body = document.createElement('div');
-                body.className = 'card-body';
-                var node = h3.nextSibling;
-                var keep = [];
-                // note + badge heading ke saath dikhte rahein, baaki body mein
-                while(node){
-                    var next = node.nextSibling;
-                    if(node.nodeType===1 && (node.classList.contains('section-note') || node.classList.contains('save-badge'))){
-                        keep.push(node);
-                    } else {
-                        body.appendChild(node);
-                    }
-                    node = next;
-                }
-                var row = document.createElement('div');
-                row.className = 'card-head-row';
-                h3.after(row);
-                row.appendChild(h3);
-                var btn = document.createElement('button');
-                btn.type = 'button';
-                btn.className = 'btn btn-secondary';
-                btn.setAttribute('style','padding:6px 12px; font-size:11px;');
-                btn.textContent = '+ Open Trigger';
-                btn.setAttribute('aria-expanded','false');
-                row.appendChild(btn);
-                keep.forEach(function(n){ row.after(n); });
-                card.appendChild(body);
-                function toggle(force){
-                    var open = (typeof force === 'boolean') ? force : !card.classList.contains('open');
-                    card.classList.toggle('open', open);
-                    btn.textContent = open ? '- Close Trigger' : '+ Open Trigger';
-                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-                }
-                card._fzToggle = toggle;
-                btn.addEventListener('click', function(){ toggle(); });
+        var colors=['#14275c','#1559c7','#0369a1','#1565d8','#b45309','#d92d20','#0f766e','#6d28d9','#15803d','#b42318'];
+        var cards=[].slice.call(document.querySelectorAll('#adminDashboard .dash-card'));
+        function closeAll(except){
+            cards.forEach(function(c){
+                if(c!==except){ c.classList.remove('open'); var b=c.querySelector(':scope > .pill-bar'); if(b){b.setAttribute('aria-expanded','false'); var a=b.querySelector('.pill-arrow'); if(a)a.textContent='▾';} }
             });
         }
+        cards.forEach(function(card,i){
+            if(card.dataset.pillReady) return;
+            card.dataset.pillReady='1';
+            var h3=card.querySelector('h3');
+            var title=h3 ? h3.textContent.trim() : ('Section '+(i+1));
+            var body=document.createElement('div');
+            body.className='pill-body';
+            while(card.firstChild){ body.appendChild(card.firstChild); }
+            var bar=document.createElement('button');
+            bar.type='button';
+            bar.className='pill-bar';
+            bar.style.background=colors[i%colors.length];
+            bar.setAttribute('aria-expanded','false');
+            var label=document.createElement('span');
+            label.textContent=title;
+            var arrow=document.createElement('span');
+            arrow.className='pill-arrow';
+            arrow.textContent='▾';
+            bar.appendChild(label);
+            bar.appendChild(arrow);
+            card.appendChild(bar);
+            card.appendChild(body);
+            function toggle(force){
+                var open=(typeof force==='boolean')?force:!card.classList.contains('open');
+                if(open) closeAll(card);
+                card.classList.toggle('open',open);
+                bar.setAttribute('aria-expanded',open?'true':'false');
+                arrow.textContent=open?'▴':'▾';
+            }
+            card._fzToggle=toggle;
+            bar.addEventListener('click',function(){ toggle(); });
+        });
         function openFromHash(){
-            var id = (location.hash || '').replace('#','');
+            var id=(location.hash||'').replace('#','');
             if(!id) return;
-            var card = document.getElementById(id);
+            var card=document.getElementById(id);
             if(card && card._fzToggle){
                 card._fzToggle(true);
-                setTimeout(function(){ card.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+                setTimeout(function(){ card.scrollIntoView({behavior:'smooth',block:'start'}); },60);
             }
         }
-        document.querySelectorAll('.admin-menu a').forEach(function(a){
-            a.addEventListener('click', function(){
-                var id = (a.getAttribute('href')||'').replace('#','');
-                var card = document.getElementById(id);
-                if(card && card._fzToggle){ card._fzToggle(true); }
-            });
-        });
-        setupCards();
-        window.addEventListener('hashchange', openFromHash);
+        window.addEventListener('hashchange',openFromHash);
+        openFromHash();
     })();
     </script>
 </body>
