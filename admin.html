@@ -7,109 +7,85 @@
     <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
     <style>
         :root{
-            --bg-body:#ffffff; --panel-bg:#ffffff; --border-color:#c9d8ea;
-            --text-main:#14213d; --text-muted:#45566a; --accent:#1565c0;
-            --accent-hover:#0d47a1; --danger:#c62828; --warning:#9a6a00;
+            --bg-body:#000000; --panel-bg:#101418; --border-color:#2b3a4a;
+            --text-main:#f2f6fb; --text-muted:#b8c7d9; --accent:#1e88e5;
+            --accent-hover:#1565c0; --danger:#e53935; --warning:#ffb300;
         }
         *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-        body{background:var(--bg-body);color:var(--text-main);min-height:100vh;padding:16px 12px 40px;font-size:15px;line-height:1.55}
+        body{background:#000;color:var(--text-main);min-height:100vh;padding:16px 12px 40px;font-size:15px;line-height:1.55}
         .container{width:100%;max-width:760px;margin:0 auto}
-        .neumorph-card-login{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:28px 22px;text-align:center;max-width:440px;margin:50px auto;box-shadow:0 2px 10px rgba(20,35,50,.07)}
-        .avatar-circle{width:54px;height:54px;background:#e8f3ee;border:1px solid var(--border-color);border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px}
-        .neumorph-card-login h2{font-size:20px;margin-bottom:4px}
+        .neumorph-card-login{background:#101418;border:1px solid var(--border-color);border-top:5px solid #1e88e5;border-radius:14px;padding:28px 22px;text-align:center;max-width:440px;margin:50px auto;color:var(--text-main)}
+        .avatar-circle{width:54px;height:54px;background:#12283f;border:1px solid var(--border-color);border-radius:50%;margin:0 auto 14px;display:flex;align-items:center;justify-content:center;font-size:22px}
+        .neumorph-card-login h2{font-size:20px;margin-bottom:4px;color:#64b5f6}
         .neumorph-card-login p{font-size:14px;color:var(--text-muted);margin-bottom:18px}
         .neumorph-input-group{position:relative;margin-bottom:16px;text-align:left}
-        .neumorph-input{width:100%;background:#fff;border:1.5px solid #b9c6d2;padding:14px 16px 14px 44px;border-radius:10px;font-size:16px;color:var(--text-main);outline:none}
+        .neumorph-input{width:100%;background:#0a0e12;border:1.5px solid #3d5a76;padding:14px 16px 14px 44px;border-radius:10px;font-size:16px;color:#fff;outline:none}
         .input-icon{position:absolute;left:14px;top:14px;font-size:17px}
-        .neumorph-btn{width:100%;background:var(--accent);border:none;padding:14px;border-radius:10px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
+        .neumorph-btn{width:100%;background:#1565c0;border:none;padding:14px;border-radius:10px;color:#fff;font-size:15px;font-weight:700;cursor:pointer}
         #adminDashboard{display:none;width:100%}
-        .dash-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#fff;padding:16px 18px;border-radius:14px;border:1px solid var(--border-color)}
-        .dash-header h2{font-size:19px !important}
-        .admin-menu{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:16px 18px;margin-bottom:16px}
-        .admin-menu h3{font-size:16px;margin-bottom:4px}
+        .dash-header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;background:#101418;padding:16px 18px;border-radius:14px;border:1px solid var(--border-color);border-top:5px solid #1e88e5;color:var(--text-main)}
+        .dash-header h2{font-size:19px !important;color:#64b5f6}
+        .admin-menu{background:#101418;border:1px solid var(--border-color);border-top:5px solid #1e88e5;border-radius:14px;padding:16px 18px;margin-bottom:16px;color:var(--text-main)}
+        .admin-menu h3{font-size:16px;margin-bottom:4px;color:#64b5f6}
         .admin-menu p{font-size:14px;color:var(--text-muted);margin-bottom:12px}
         .admin-menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-        .admin-menu a{display:block;background:#f7f9fb;border:1px solid var(--border-color);border-radius:10px;padding:13px 14px;color:var(--text-main);text-decoration:none;font-size:15px;font-weight:700}
-        .admin-menu a small{display:block;font-weight:400;color:var(--text-muted);font-size:13px;margin-top:2px}
-        .dash-card{background:#fff;border:1px solid var(--border-color);border-radius:14px;padding:20px 18px;margin-bottom:16px;color:var(--text-main);scroll-margin-top:12px;box-shadow:0 1px 5px rgba(20,35,50,.05)}
-        .dash-card h3{font-size:17px;font-weight:800;color:var(--text-main);display:flex;align-items:center;gap:8px;margin-bottom:6px}
+        .admin-menu a{display:block;background:#12283f;border:1px solid #2b4a68;border-radius:10px;padding:13px 14px;color:#eaf3fd;text-decoration:none;font-size:15px;font-weight:700}
+        .admin-menu a small{display:block;font-weight:400;color:#b8c7d9;font-size:13px;margin-top:2px}
+        .dash-card{background:#101418;border:1px solid var(--border-color);border-top:4px solid #1e88e5;border-radius:14px;padding:16px 18px;margin-bottom:12px;color:var(--text-main);scroll-margin-top:12px}
+        .dash-card h3{font-size:17px;font-weight:800;color:#64b5f6;display:flex;align-items:center;gap:8px;margin-bottom:6px}
         .section-note{font-size:14.5px;color:var(--text-muted);line-height:1.6;margin:2px 0 14px}
-        .save-badge{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;margin:0 0 12px;background:#e8f3ee;color:#0b6e4f;border:1px solid #bfe0d2}
-        .save-badge.publish{background:#fff4d6;color:#7a5600;border-color:#ecd28a}
-        .save-badge.browser{background:#eef1f4;color:#42566a;border-color:#d7dee6}
+        .save-badge{display:inline-block;font-size:12.5px;font-weight:800;border-radius:999px;padding:3px 10px;margin:0 0 12px;background:#12283f;color:#90caf9;border:1px solid #2b4a68}
+        .save-badge.publish{background:#3a1414;color:#ffcdd2;border-color:#7f2a2a}
+        .save-badge.browser{background:#1c242e;color:#cfd8e3;border-color:#3a4a5a}
         .form-group{margin-bottom:14px;text-align:left}
         label{display:block;font-size:14px;font-weight:700;color:var(--text-main);margin-bottom:6px}
-        input,select,textarea{width:100%;background:#fff;border:1.5px solid #b9c6d2;padding:13px 14px;border-radius:10px;color:var(--text-main);font-size:16px;outline:none}
-        input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:var(--accent)}
+        input,select,textarea{width:100%;background:#0a0e12;border:1.5px solid #3d5a76;padding:13px 14px;border-radius:10px;color:#fff;font-size:16px;outline:none}
+        input[type=checkbox],input[type=radio]{width:20px;height:20px;accent-color:#1e88e5}
         input[type=color]{height:48px;padding:5px}
-        input::placeholder{color:#8a99a8}
-        .btn{background:var(--accent);color:#fff;border:none;padding:12px 18px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;min-height:46px}
-        .btn-secondary{background:#eef1f4;color:var(--text-main);border:1px solid #c8d3dd}
-        .btn-danger{background:var(--danger);color:#fff}
+        input::placeholder,textarea::placeholder{color:#8fa6bb}
+        select option{background:#101418;color:#fff}
+        .btn{background:#1565c0;color:#fff;border:none;padding:12px 18px;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;text-decoration:none;min-height:46px}
+        .btn-secondary{background:#12283f;color:#90caf9;border:1px solid #2b4a68}
+        .btn-danger{background:#c62828;color:#fff}
         .hidden{display:none !important}
         .table-container{width:100%;overflow-x:auto;margin-top:14px}
         table{width:100%;border-collapse:collapse}
         th,td{padding:10px 8px;text-align:left;border-bottom:1px solid var(--border-color);font-size:14px;color:var(--text-main);vertical-align:top;word-break:break-word}
-        th{color:var(--text-muted);font-size:12.5px;text-transform:uppercase}
+        th{color:#90caf9;font-size:12.5px;text-transform:uppercase}
+        td a{color:#90caf9}
         .actions-cell{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
         .action-sm{padding:8px 12px;font-size:13.5px;border-radius:8px;cursor:pointer;border:none;font-weight:700;min-height:38px}
-        .edit-btn{background:#f2b705;color:#17202a}
-        .del-btn{background:var(--danger);color:#fff}
+        .edit-btn{background:#1565c0;color:#fff}
+        .del-btn{background:#c62828;color:#fff}
         .empty-notice{text-align:center;color:var(--text-muted);padding:16px;font-size:14.5px}
-        .publish-card{border:1.5px solid #ecd28a}
-        .publish-status{font-size:14.5px;line-height:1.6;padding:12px 14px;border-radius:10px;background:#fff8e1;margin:10px 0}
-        .publish-status.ok{background:#e8f3ee}
+        .publish-card{border-color:#7f2a2a;border-top:4px solid #e53935}
+        .publish-status{font-size:14.5px;line-height:1.6;padding:12px 14px;border-radius:10px;background:#3a1414;color:#f2f6fb;margin:10px 0}
+        .publish-status.ok{background:#12283f}
         .steps{font-size:14.5px;color:var(--text-main);line-height:1.75;margin:8px 0 14px 20px}
         .test-box{margin-top:12px}
         .test-box video{width:100%;aspect-ratio:16/9;background:#000;border-radius:10px}
         .test-status{font-size:14px;margin-top:8px;color:var(--text-muted);line-height:1.6}
         .search-box{margin-top:14px}
-
-        /* Card header: heading, note, badge, button kabhi ek doosre par na charhein */
+        a{color:#90caf9}
+        /* Har section ka open/close trigger */
+        .card-head{cursor:pointer;-webkit-tap-highlight-color:transparent}
+        .card-head-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+        .card-head-row h3{margin-bottom:0}
+        .card-toggle{flex:0 0 auto;background:#1565c0;color:#fff;border:none;border-radius:999px;min-width:42px;height:42px;padding:0 14px;font-size:15px;font-weight:800;cursor:pointer}
+        .dash-card.open .card-toggle{background:#c62828}
+        .card-body{display:none;margin-top:12px}
+        .dash-card.open .card-body{display:block}
         .dash-card>div[style*="justify-content:space-between"]{flex-wrap:wrap;gap:8px 10px}
-        .dash-card>div[style*="justify-content:space-between"]>h3{flex:1 1 100%;margin-bottom:0}
-        .dash-card>div[style*="justify-content:space-between"]>.section-note{flex:1 1 100%;margin:0}
-        .dash-card>div[style*="justify-content:space-between"]>.save-badge{margin:0}
-        .dash-card,.admin-menu,.dash-header,.neumorph-card-login{color:#17202a}
-        .dash-card td,.dash-card th,.dash-card p,.dash-card label,.dash-card h3{color:#17202a}
-        .dash-card .section-note,.dash-card th{color:#45566a}
-
-        /* Blue + red combination, background safed */
-        body{background:#ffffff}
-        .dash-header{border-top:5px solid #1565c0}
-        .dash-header h2{color:#0d47a1}
-        .admin-menu{border-top:5px solid #1565c0}
-        .admin-menu h3{color:#0d47a1}
-        .admin-menu a{background:#eef4fc;border-color:#c9d8ea;color:#14213d}
-        .admin-menu a small{color:#45566a}
-        .dash-card{border-color:#c9d8ea;border-top:4px solid #1565c0}
-        .dash-card h3{color:#0d47a1}
-        .neumorph-card-login{border-top:5px solid #1565c0}
-        .neumorph-card-login h2{color:#0d47a1}
-        .avatar-circle{background:#e3eefb}
-        .btn{background:#1565c0;color:#fff}
-        .btn-secondary{background:#eef4fc;color:#0d47a1;border:1px solid #9dbede}
-        .btn-danger,.del-btn{background:#c62828;color:#fff}
-        .edit-btn{background:#1565c0;color:#fff}
-        .save-badge{background:#e3eefb;color:#0d47a1;border-color:#9dbede}
-        .save-badge.publish{background:#fdecea;color:#b71c1c;border-color:#f0b8b3}
-        .save-badge.browser{background:#eef1f4;color:#37474f;border-color:#cfd8dc}
-        th{color:#0d47a1}
-        input,select,textarea{border-color:#9dbede;color:#14213d;background:#fff}
-        input::placeholder{color:#6b7c8d}
-        .publish-card{border-color:#f0b8b3;border-top:4px solid #c62828}
-        .publish-status{background:#fdecea;color:#14213d}
-        .publish-status.ok{background:#e3eefb}
         @media(max-width:640px){
             body{padding:10px 8px 34px}
-            .dash-card{padding:17px 14px}
+            .dash-card{padding:15px 14px}
             .dash-header{padding:14px}
             .admin-menu-grid{grid-template-columns:1fr}
             .dash-card div[style*="grid-template-columns: 1fr 1fr"]{grid-template-columns:1fr !important}
             .btn{padding:12px 14px}
             .neumorph-card-login{margin:28px auto;padding:24px 18px}
         }
-    </style>
+</style>
 </head>
 <body>
 
@@ -154,7 +130,8 @@
                     <a href="#channelsCard">7. Apne Channels<small>Apna channel link lagayein</small></a>
                     <a href="#matchesCard">8. Matches<small>Match add / change karein</small></a>
                     <a href="#socialCard">9. Social Links<small>Telegram / WhatsApp / Facebook</small></a>
-                    <a href="#securityCard">10. Password aur Key<small>Admin password, YouTube key</small></a>
+                    <a href="#ytKeyCard">10. YouTube API Key<small>Key sirf is browser mein</small></a>
+                    <a href="#securityCard">11. Admin Password<small>Password badlein</small></a>
                 </div>
             </nav>
 
@@ -355,7 +332,7 @@
                     <input type="hidden" id="editBannerIndex" value="-1">
                     <div class="form-group">
                         <label>Browse Banner Image (JPG / PNG)</label>
-                        <input type="file" id="promoBannerFileInput" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                        <input type="file" id="promoBannerFileInput" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:#0a0e12; border-radius:15px;">
                     </div>
                     <div class="form-group">
                         <label>Or Paste Banner Image URL</label>
@@ -394,7 +371,7 @@
                     </div>
                     <div class="form-group">
                         <label>Custom Logo (Option 2: Browse Image JPG/PNG)</label>
-                        <input type="file" id="ytChLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                        <input type="file" id="ytChLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:#0a0e12; border-radius:15px;">
                     </div>
                     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                         <div class="form-group">
@@ -467,7 +444,7 @@
                     </div>
                     <div class="form-group">
                         <label>Custom Logo (Option 2: Browse Image JPG/PNG)</label>
-                        <input type="file" id="streamLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                        <input type="file" id="streamLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:#0a0e12; border-radius:15px;">
                     </div>
                     <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
                         <div class="form-group">
@@ -558,11 +535,11 @@
                     <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
                         <div class="form-group">
                             <label>Team 1 Logo Upload (optional)</label>
-                            <input type="file" id="matchHomeLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                            <input type="file" id="matchHomeLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:#0a0e12; border-radius:15px;">
                         </div>
                         <div class="form-group">
                             <label>Team 2 Logo Upload (optional)</label>
-                            <input type="file" id="matchAwayLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:rgba(0,0,0,0.3); border-radius:15px;">
+                            <input type="file" id="matchAwayLogoFile" accept="image/png, image/jpeg, image/jpg" style="padding:8px; box-shadow:none; background:#0a0e12; border-radius:15px;">
                         </div>
                     </div>
                     <div class="form-group">
@@ -664,7 +641,7 @@
             <div class="dash-card" style="border: 1px solid rgba(255, 82, 82, 0.4);" id="securityCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <h3>10. Admin Password Badlein</h3>
+                        <h3>11. Admin Password Badlein</h3>
                 <p class="section-note">Ye password sirf isi browser ke liye hai. Asal hifazat aapke GitHub aur backend login se hai.</p>
                 <span class="save-badge browser">Save: Sirf is browser mein</span>
                         <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Ye password sirf is browser ke liye hai. Asal hifazat aapke GitHub account se hai.</div>
@@ -1763,6 +1740,74 @@
             alert('Ads band kar diye gaye hain, Sir. Agar Publish se lagaye thay to ek dafa Publish bhi kar dein.');
         }
         document.addEventListener('DOMContentLoaded', refreshAdsenseAdmin);
+    </script>
+
+    <script>
+    // Har section band rahega; heading ya + button tap karne se khulega/band hoga.
+    (function(){
+        function setupCards(){
+            document.querySelectorAll('#adminDashboard .dash-card').forEach(function(card){
+                if(card.dataset.collapseReady) return;
+                card.dataset.collapseReady = '1';
+                var head = document.createElement('div');
+                head.className = 'card-head';
+                var body = document.createElement('div');
+                body.className = 'card-body';
+                // Pehla h3 (ya usay rakhnay wala header div) heading mein, baaki sab body mein
+                var first = card.firstElementChild;
+                var headNodes = [];
+                if(first && first.tagName === 'H3'){ headNodes = [first]; }
+                else if(first && first.querySelector && first.querySelector('h3')){ headNodes = [first]; }
+                else if(first){ headNodes = [first]; }
+                headNodes.forEach(function(n){ head.appendChild(n); });
+                while(card.firstChild){ body.appendChild(card.firstChild); }
+                var row = document.createElement('div');
+                row.className = 'card-head-row';
+                var h3 = head.querySelector('h3');
+                if(h3){ row.appendChild(h3); }
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'card-toggle';
+                btn.textContent = '+ Kholein';
+                btn.setAttribute('aria-expanded','false');
+                row.appendChild(btn);
+                head.insertBefore(row, head.firstChild);
+                card.appendChild(head);
+                card.appendChild(body);
+                function toggle(force){
+                    var open = (typeof force === 'boolean') ? force : !card.classList.contains('open');
+                    card.classList.toggle('open', open);
+                    btn.textContent = open ? '− Band Karein' : '+ Kholein';
+                    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+                }
+                card._fzToggle = toggle;
+                head.addEventListener('click', function(e){
+                    if(e.target.closest('a')) return;
+                    // Andar walay purane buttons (Naya Add waghera) apna kaam karein, card band na ho
+                    if(e.target.closest('button') && e.target.closest('button') !== btn) return;
+                    toggle();
+                });
+            });
+        }
+        function openFromHash(){
+            var id = (location.hash || '').replace('#','');
+            if(!id) return;
+            var card = document.getElementById(id);
+            if(card && card.classList.contains('dash-card') && card._fzToggle){
+                card._fzToggle(true);
+                setTimeout(function(){ card.scrollIntoView({behavior:'smooth', block:'start'}); }, 60);
+            }
+        }
+        document.querySelectorAll('.admin-menu a').forEach(function(a){
+            a.addEventListener('click', function(){
+                var id = (a.getAttribute('href')||'').replace('#','');
+                var card = document.getElementById(id);
+                if(card && card._fzToggle){ card._fzToggle(true); }
+            });
+        });
+        setupCards();
+        window.addEventListener('hashchange', openFromHash);
+    })();
     </script>
 </body>
 </html>
