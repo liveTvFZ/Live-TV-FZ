@@ -576,6 +576,7 @@
                 <div class="menu-item" onclick="openNetworkStream()">🌐 Network Stream</div>
                 <div class="menu-item" onclick="shareApp()">↗ Share</div>
                 <div class="menu-item" onclick="refreshApp()">⟳ Refresh / Update</div>
+                <a class="menu-item" href="app.html" style="text-decoration:none;">📱 Download App</a>
                 <div class="menu-item" onclick="openAboutModal()">ℹ️ About Application</div>
                 <div class="menu-item" onclick="openPrivacyModal()">🔒 Privacy Policy</div>
                 
@@ -1160,7 +1161,7 @@
                 if(!data) return;
                 backendMatches=data.matches||[]; backendOverrides=data.channelOverrides||[]; backendSettings=data.settings||{};
                 Object.entries(backendSettings).forEach(([k,v])=>{ if(k.startsWith('fz_')){ try{localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch(e){} } });
-                applyUiSettingsFromStorage(); loadCommunityLinks(); initAdsense();
+                applyUiSettingsFromStorage(); loadCommunityLinks(); initAdsense(); loadChannels();
                 eventsData=mergeAdminIntoEvents(eventsData.filter(m=>m.source==='sportscore'));
                 if(currentView==='events') renderEvents();
                 renderUpcomingUnderPlayer();
@@ -1177,8 +1178,7 @@
         renderEvents();
         loadEvents(false);
         loadChannels();
-        syncRemoteConfigJson();
-        syncBackendData();
+        syncRemoteConfigJson().then(function(){ syncBackendData(); });
     });
 
     function loadCommunityLinks() {

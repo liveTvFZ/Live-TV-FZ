@@ -135,6 +135,24 @@
       return db.from('fz_settings').upsert({ key: key, value: value, updated_at: new Date().toISOString() }).then(function (r) { if (r.error) throw r.error; return r; });
     });
   }
+  // Bohat si settings ek saath save karna (admin ke saare khane).
+  function saveSettings(map) {
+    var rows = Object.keys(map || {}).map(function (k) {
+      return { key: k, value: map[k], updated_at: new Date().toISOString() };
+    });
+    if (!rows.length) return Promise.resolve();
+    return init().then(function (db) {
+      return db.from('fz_settings').upsert(rows).then(function (r) { if (r.error) throw r.error; return r; });
+    });
+  }
+  function fetchSettings() {
+    if (!enabled) return Promise.resolve({});
+    return init().then(function (db) { return db.from('fz_settings').select('*'); })
+      .then(function (r) {
+        if (r.error) throw r.error;
+        return (r.data || []).reduce(function (acc, row) { acc[row.key] = row.value; return acc; }, {});
+      });
+  }
 
   // ---- Channel health check (browser se, ek ek karke) ----
   // Stream link ko fetch karke dekhta hai ke jawab aata hai ya nahi.
@@ -185,7 +203,7 @@
     applyChannelOverrides: applyChannelOverrides,
     signIn: signIn, signOut: signOut, getSession: getSession, fetchAdminMatches: fetchAdminMatches,
     saveMatch: saveMatch, deleteMatch: deleteMatch,
-    setChannelOverride: setChannelOverride, saveSetting: saveSetting,
+    setChannelOverride: setChannelOverride, saveSetting: saveSetting, saveSettings: saveSettings, fetchSettings: fetchSettings,
     checkChannel: checkChannel, runHealthCheck: runHealthCheck
   };
 })();

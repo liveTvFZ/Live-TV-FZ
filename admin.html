@@ -125,23 +125,23 @@
                 <div class="admin-menu-grid">
                     <a href="#backendCard">1. Backend Login<small>Asal login — matches yahin se save hote hain</small></a>
                     <a href="#adsCard">2. Ads (AdSense)<small>Publisher ID yahan dalegi</small></a>
-                    <a href="#publishCard">3. Publish<small>Baaki changes sab tak bhejein</small></a>
-                    <a href="#noticeCard">4. Notice aur Theme<small>Elan, maintenance, rang</small></a>
-                    <a href="#bannerCard">5. Banner Tasveerein<small>Upar chalti tasveerein</small></a>
-                    <a href="#youtubeCard">6. YouTube Channels<small>YouTube channel / playlist</small></a>
-                    <a href="#channelsCard">7. Apne Channels<small>Apna channel link lagayein</small></a>
-                    <a href="#matchesCard">8. Matches<small>Match add / change karein</small></a>
-                    <a href="#socialCard">9. Social Links<small>Telegram / WhatsApp / Facebook</small></a>
-                    <a href="#ytKeyCard">10. YouTube API Key<small>Key sirf is browser mein</small></a>
-                    <a href="#securityCard">11. Admin Password<small>Password badlein</small></a>
+                    <a href="#noticeCard">3. Notice aur Theme<small>Elan, maintenance, rang</small></a>
+                    <a href="#bannerCard">4. Banner Tasveerein<small>Upar chalti tasveerein</small></a>
+                    <a href="#youtubeCard">5. YouTube Channels<small>YouTube channel / playlist</small></a>
+                    <a href="#channelsCard">6. Apne Channels<small>Apna channel link lagayein</small></a>
+                    <a href="#matchesCard">7. Matches<small>Match add / change karein</small></a>
+                    <a href="#socialCard">8. Social Links<small>Telegram / WhatsApp / Facebook</small></a>
+                    <a href="#ytKeyCard">9. YouTube API Key<small>Key sirf is browser mein</small></a>
+                    <a href="#securityCard">10. Admin Password<small>Password badlein</small></a>
                 </div>
             </nav>
 
             <div class="dash-card" id="backendCard">
                 <h3>1. Backend Login — Asal Admin</h3>
-                <p class="section-note">Yahan login karne ke baad matches aur channel on/off seedha database mein save hote hain — sab ko foran dikhte hain.</p>
+                <p class="section-note">Yahan login karne ke baad admin ki har cheez seedha database mein save hoti hai — sab ko foran dikhti hai, Publish ki zaroorat khatam.</p>
                 <span class="save-badge">Save: Database (foran sab ko)</span>
-                <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Yahan Supabase wala <b>email + password</b> se login karein. Login ke baad <b>Match Manager</b> ke matches, <b>channel on/off + order</b> aur <b>health check</b> seedha database mein save honge — sab visitors ko foran dikhenge, Publish ki zaroorat nahi. Baaki khane (channels, YouTube, banner, notice, theme, social) abhi purane <b>Publish</b> tareeqe se hi jayenge. Login na ho to sab kuch purane tareeqe se chalta rahega.</p>
+                <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Yahan Supabase wala <b>email + password</b> se login karein. Login ke baad <b>har khana</b> (matches, channels, YouTube, banner, notice, theme, social, ads) seedha database mein save hoga — sab visitors ko foran dikhega. <b>Login kiye baghair save sirf is browser mein rahega</b>, is liye pehle yahan login kar lein.</p>
+                <div id="dbSyncStatus" style="font-size:12px; font-weight:700; margin:8px 0;"></div>
                 <div id="backendStatus" style="font-size:12px; font-weight:700; margin:8px 0;">Backend status check ho raha hai…</div>
                 <div id="backendLoginForm">
                     <div class="form-group"><label>Email</label><input type="email" id="backendEmail" placeholder="aapka email"></div>
@@ -172,7 +172,7 @@
             <div class="dash-card" id="adsCard">
                 <h3>2. Ads — Google AdSense</h3>
                 <p class="section-note">Jab aapki AdSense site approve ho jaye, to apni <b>Publisher ID</b> yahan dalen. ID dalne se pehle ads band rahenge aur website par koi khaali jagah nahi dikhegi.</p>
-                <span class="save-badge">Save: Backend login ho to database (foran sab ko), warna Publish</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                 <div id="adsStatus" style="font-size:14.5px;font-weight:700;margin:8px 0;">Ads abhi band hain — Publisher ID nahi dali gayi.</div>
                 <div class="form-group"><label>AdSense Publisher ID</label><input type="text" id="adsensePublisherId" placeholder="ca-pub-xxxxxxxxxxxxxxxx" autocomplete="off"></div>
                 <div class="form-group"><label>Ad Unit ID (agar AdSense se banaya ho, warna khaali chhodein)</label><input type="text" id="adsenseAdSlot" placeholder="1234567890" autocomplete="off"></div>
@@ -181,35 +181,11 @@
                 <p class="section-note" style="margin-top:12px;">Note: Ad par click karne ka lalach dena ya khud click karna AdSense ke rules ke khilaf hai — aisa karne se account band ho sakta hai. Ads sirf approve shuda site par chalte hain. Agar Ad Unit ID khaali chhodein to AdSense account mein <b>Auto ads</b> ON karna hoga, warna sirf Publisher ID se ad nahi aayega.</p>
             </div>
 
-            <div class="dash-card publish-card" id="publishCard">
-                <h3>3. Publish — Baaki Changes Sab Tak Bhejein</h3>
-                <p class="section-note">Jo cheezein database mein nahi jati (channels, YouTube, banner, notice, theme, social), unhein sab visitors tak bhejne ke liye ye steps karne hote hain.</p>
-                <span class="save-badge publish">Save: Publish karne par sab ko</span>
-                <div id="publishStatus" class="publish-status">Publish status check ho raha hai…</div>
-                <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Admin mein save kiya gaya change pehle sirf <b>is browser</b> mein rehta hai. Sab visitors ko dikhane ke liye neeche wale steps se publish karna zaroori hai.</p>
-                <ol class="steps">
-                    <li><b>Copy config.json</b> button dabayein.</li>
-                    <li><b>GitHub par config.json kholein</b> button dabayein (GitHub login lagega).</li>
-                    <li>Wahan purana saara text hata kar copy kiya gaya text paste karein.</li>
-                    <li><b>Commit changes</b> dabayein. Kuch minute mein website sab ke liye update ho jayegi.</li>
-                    <li>Wapas yahan aa kar <b>Maine GitHub par commit kar diya</b> button dabayein.</li>
-                </ol>
-                <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-                    <button type="button" class="btn" onclick="copyConfigJsonForGitHub()">📋 1. Copy config.json</button>
-                    <a class="btn btn-secondary" href="https://github.com/liveTvFZ/Live-TV-FZ/edit/main/config.json" target="_blank" rel="noopener">🌐 2. GitHub par config.json kholein</a>
-                    <button type="button" class="btn btn-secondary" onclick="exportAdminBackupJson()">⬇ Download config.json</button>
-                    <label class="btn btn-secondary" style="margin:0; cursor:pointer; text-transform:none;">⬆ Import config.json
-                        <input type="file" id="importBackupFile" accept=".json,application/json" onchange="importAdminBackupJson(this)" style="display:none;">
-                    </label>
-                    <button type="button" class="btn" onclick="markPublished()">✅ Maine GitHub par commit kar diya</button>
-                </div>
-            </div>
-
             <!-- 4-Icon Quick Switcher Bar (Notice, Maint, Cache, Theme) -->
             <div class="dash-card" id="noticeCard" style="padding:14px 16px;">
-                <h3>4. Notice aur Theme</h3>
+                <h3>3. Notice aur Theme</h3>
                 <p class="section-note">Welcome notice, elan (announcement), maintenance mode aur website ka rang — sab yahan hai. Neeche chaar button hain, jis par tap karein ge woh khana khul jayega.</p>
-                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                 <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:8px; text-align:center;">
                     <button type="button" class="btn btn-secondary" id="tabIconPopup" onclick="selectQuickTab('popup')" style="flex-direction:column; gap:4px; padding:10px 6px; border-radius:16px;">
                         <span style="font-size:18px;">👋</span>
@@ -277,7 +253,7 @@
                             <input type="color" id="tickerColorInput" value="#00ff88" style="width:48px; height:42px; padding:4px; border-radius:12px; flex-shrink:0;">
                         </div>
                     </div>
-                    <button class="btn" onclick="saveTicker()">Publish Ticker</button>
+                    <button class="btn" onclick="saveTicker()">Ticker Save Karein</button>
                 </div>
                         </div>
                     </div>
@@ -308,7 +284,7 @@
                             </div>
                             <button class="btn" onclick="clearYtCacheNow()" style="padding:7px 14px; font-size:11px;">Clear Cache Now</button>
                         </div>
-                        <p style="font-size:11px; color:var(--text-muted); border-top:1px solid var(--border-color); padding-top:10px;">Changes sab visitors tak bhejne ke liye upar wala <b>Publish</b> section istemal karein.</p>
+                        <p style="font-size:11px; color:var(--text-muted); border-top:1px solid var(--border-color); padding-top:10px;">Backend login ho to ye save seedha database se sab visitors ko jayega.</p>
                     </div>
 
                     <!-- Theme -->
@@ -325,9 +301,9 @@
             <!-- Clean Auto-Sliding Banner Manager (Image Only — Up to 10 Banners, No Text Field) -->
             <div class="dash-card" id="bannerCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>5. Banner Tasveerein — Upar Chalti Tasveerein</h3>
+                    <h3>4. Banner Tasveerein — Upar Chalti Tasveerein</h3>
                 <p class="section-note">Website ke upar jo tasveerein badal-badal kar aati hain, woh yahan lagayein (zyada se zyada 10).</p>
-                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                     <button class="btn btn-secondary" onclick="toggleSection('bannerManagerContainer', this)" style="padding:6px 12px; font-size:11px;">+ Add Banner</button>
                 </div>
                 <div id="bannerManagerContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -352,9 +328,9 @@
             <!-- 1. YouTube Full Channel & Playlist Manager -->
             <div class="dash-card" id="youtubeCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>6. YouTube Channels</h3>
+                    <h3>5. YouTube Channels</h3>
                 <p class="section-note">Apna YouTube channel ya playlist website par dikhayein.</p>
-                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                     <button class="btn btn-secondary" onclick="toggleSection('ytChannelFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <div id="ytChannelFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -412,9 +388,9 @@
             <!-- 2. Custom Streams & Pinned Channels -->
             <div class="dash-card" id="channelsCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>7. Apne Channels — Channel Link Lagayein</h3>
+                    <h3>6. Apne Channels — Channel Link Lagayein</h3>
                 <p class="section-note">Apna channel link yahan add karein. Backup link bhi de sakte hain — pehla band ho to doosra khud chalega. Link test bhi kar sakte hain.</p>
-                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                     <button class="btn btn-secondary" onclick="toggleSection('streamFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <div id="streamFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -490,9 +466,9 @@
             <!-- Live Events Match Manager -->
             <div class="dash-card" id="matchesCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>8. Matches — Match Manager</h3>
+                    <h3>7. Matches — Match Manager</h3>
                 <p class="section-note">Match add karein ya automatic match ke saath apna legal link jodein. Backend login ho to match seedha database mein save hoga.</p>
-                <span class="save-badge">Save: Backend login ho to database (foran sab ko), warna Publish</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                     <button class="btn btn-secondary" onclick="toggleSection('matchFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:8px;">Match ka schedule, team logo aur countdown website par automatic feed se aata hai. Yahan aap apna match add kar sakte hain, ya automatic match ke saath apne server link / official watch link jod sakte hain — bas wohi dono teamon ke naam aur wohi date rakhein, system khud jod dega. Sirf apne ya free/legal links lagayein; official link user ko official jagah le jayega, login bypass nahi hoga.</p>
@@ -577,7 +553,7 @@
                         <button class="btn" onclick="saveMatch()">Save Match</button>
                         <button class="btn btn-secondary" onclick="closeMatchForm()">Cancel</button>
                     </div>
-                    <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:10px;">Backend login ho to match seedha database mein save hoga aur sab ko foran dikhega. Login na ho to purane tareeqe se upar wale <b>Publish</b> section se publish karna hoga.</p>
+                    <p style="font-size:11px; color:var(--text-muted); line-height:1.6; margin-top:10px;">Backend login ho to match seedha database mein save hoga aur sab ko foran dikhega. Login na ho to pehle upar <b>1. Backend Login</b> karein.</p>
                 </div>
                 <div class="form-group search-box">
                     <label>🔎 Matches Search Karein</label>
@@ -589,9 +565,9 @@
             <!-- 3. Social & Facebook Links Manager -->
             <div class="dash-card" id="socialCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
-                    <h3>9. Social Links — Telegram / WhatsApp / Facebook</h3>
+                    <h3>8. Social Links — Telegram / WhatsApp / Facebook</h3>
                 <p class="section-note">Apne social account ke links yahan dalen, website ke menu mein dikhenge.</p>
-                <span class="save-badge publish">Save: Publish karne par sab ko</span>
+                <span class="save-badge">Save: Database (Backend login zaroori, foran sab ko)</span>
                     <button class="btn btn-secondary" onclick="toggleSection('socialFormContainer', this)" style="padding:6px 12px; font-size:11px;">+ Naya Add Karein</button>
                 </div>
                 <div id="socialFormContainer" class="hidden" style="margin-top:15px; border-top:1px solid var(--border-color); padding-top:15px;">
@@ -621,10 +597,10 @@
             <div class="dash-card" id="ytKeyCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <h3>10. YouTube API Key</h3>
-                <p class="section-note">Ye key sirf isi browser mein rehti hai, publish nahi hoti.</p>
+                        <h3>9. YouTube API Key</h3>
+                <p class="section-note">Ye key sirf isi browser mein rehti hai, database mein nahi jati.</p>
                 <span class="save-badge browser">Save: Sirf is browser mein</span>
-                        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Sirf is browser mein rehti hai — Publish config mein nahi jati, visitors ko nahi milti.</div>
+                        <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Sirf is browser mein rehti hai — database mein nahi jati, visitors ko nahi milti.</div>
                     </div>
                     <button class="btn btn-secondary" onclick="toggleSection('ytApiVaultContainer', this)" style="padding:6px 12px; font-size:11px;">+ Open</button>
                 </div>
@@ -643,7 +619,7 @@
             <div class="dash-card" style="border: 1px solid rgba(255, 82, 82, 0.4);" id="securityCard">
                 <div style="display:flex; justify-content:space-between; align-items:center;">
                     <div>
-                        <h3>11. Admin Password Badlein</h3>
+                        <h3>10. Admin Password Badlein</h3>
                 <p class="section-note">Ye password sirf isi browser ke liye hai. Asal hifazat aapke GitHub aur backend login se hai.</p>
                 <span class="save-badge browser">Save: Sirf is browser mein</span>
                         <div style="font-size:10px; color:var(--text-muted); margin-top:2px;">Ye password sirf is browser ke liye hai. Asal hifazat aapke GitHub account se hai.</div>
@@ -695,43 +671,86 @@
             reader.readAsDataURL(file);
         }
         const PUBLISH_KEYS = ['fz_matches','fz_yt_channels','fz_custom_streams','fz_social_links','fz_promo_banners','fz_theme','fz_custom_themes','fz_ticker_text','fz_ticker_color','fz_announcement_text','fz_announcement_color','fz_greeting_title','fz_greeting_powered','fz_greeting_title_color','fz_greeting_powered_color','fz_welcome_enabled','fz_maintenance','fz_maintenance_msg','fz_maintenance_color','fz_adsense_publisher_id','fz_adsense_ad_slot'];
-        function markAdminDirty() {
-            try { localStorage.setItem('fz_admin_dirty_at', new Date().toISOString()); } catch(e) {}
-            updatePublishStatus();
+        // Matches apni table mein jate hain; baaki sab fz_settings mein.
+        const DB_SETTING_KEYS = PUBLISH_KEYS.filter(k => k !== 'fz_matches');
+        window.__fzBackendLoggedIn = false;
+        window.__fzDbSyncSuppress = false;
+        const __fzDbQueue = {};
+        let __fzDbTimer = null;
+        function dbSyncStatus(msg) { const el = document.getElementById('dbSyncStatus'); if (el) el.innerHTML = msg; }
+        function queueDbSync(k, v) {
+            if (window.__fzDbSyncSuppress || !DB_SETTING_KEYS.includes(k)) return;
+            if (!window.__fzBackendLoggedIn) {
+                dbSyncStatus('⚠️ Backend login nahi hai — ye change sirf is browser mein hai. Sab ko dikhane ke liye upar <b>1. Backend Login</b> karein.');
+                return;
+            }
+            __fzDbQueue[k] = v;
+            dbSyncStatus('⏳ Database mein save ho raha hai…');
+            clearTimeout(__fzDbTimer);
+            __fzDbTimer = setTimeout(flushDbSync, 700);
         }
-        (function trackPublishChanges() {
-            const origSet = localStorage.setItem.bind(localStorage);
-            const origRemove = localStorage.removeItem.bind(localStorage);
-            localStorage.setItem = function(k, v) {
-                origSet(k, v);
-                if (PUBLISH_KEYS.includes(k)) { origSet('fz_admin_dirty_at', new Date().toISOString()); updatePublishStatus(); }
-            };
-            localStorage.removeItem = function(k) {
-                origRemove(k);
-                if (PUBLISH_KEYS.includes(k)) { origSet('fz_admin_dirty_at', new Date().toISOString()); updatePublishStatus(); }
-            };
-        })();
-        function updatePublishStatus() {
-            const el = document.getElementById('publishStatus');
-            if (!el) return;
-            const dirty = localStorage.getItem('fz_admin_dirty_at');
-            const published = localStorage.getItem('fz_admin_published_at');
-            const fmt = t => { try { return new Date(t).toLocaleString(); } catch(e) { return t; } };
-            if (dirty && (!published || dirty > published)) {
-                el.className = 'publish-status';
-                el.innerHTML = '⚠️ <b>Publish baaki hai:</b> Aakhri change (' + escAdmin(fmt(dirty)) + ') abhi sirf is browser mein hai, sab visitors ko nahi dikh raha. Neeche wale steps se publish karein.';
-            } else if (published) {
-                el.className = 'publish-status ok';
-                el.innerHTML = '✅ <b>Publish ho chuka hai:</b> Aakhri publish ' + escAdmin(fmt(published)) + ' ko mark kiya gaya tha. Uske baad koi naya change nahi hai.';
-            } else {
-                el.className = 'publish-status';
-                el.innerHTML = 'ℹ️ <b>Publish ka record nahi hai:</b> Admin changes sirf is browser mein hote hain. Sab visitors ko dikhane ke liye neeche wale steps se publish karein.';
+        async function flushDbSync() {
+            const keys = Object.keys(__fzDbQueue);
+            if (!keys.length) return;
+            const payload = {};
+            keys.forEach(k => { payload[k] = __fzDbQueue[k]; delete __fzDbQueue[k]; });
+            try {
+                await FzBackend.saveSettings(payload);
+                dbSyncStatus('✅ Database mein save ho gaya — sab visitors ko foran dikhega.');
+            } catch (e) {
+                Object.assign(__fzDbQueue, payload);
+                dbSyncStatus('❌ Database mein save nahi hua: ' + escAdmin(e.message || e) + ' — internet check karke dobara save karein.');
             }
         }
-        function markPublished() {
-            localStorage.setItem('fz_admin_published_at', new Date().toISOString());
-            updatePublishStatus();
-            alert('Shukriya Sir! Publish mark kar diya gaya hai. GitHub Pages ko update hone mein kuch minute lag sakte hain.');
+        (function trackDbChanges() {
+            const origSet = localStorage.setItem.bind(localStorage);
+            const origRemove = localStorage.removeItem.bind(localStorage);
+            localStorage.setItem = function(k, v) { origSet(k, v); queueDbSync(k, v); };
+            localStorage.removeItem = function(k) { origRemove(k); queueDbSync(k, ''); };
+        })();
+        // Login ke baad: database ki settings admin mein lao; jo cheez database
+        // mein abhi nahi hai (purana data), woh pehli baar database mein bhej do
+        // taake maujooda YouTube channels waghera na khoyein.
+        async function syncSettingsWithBackend() {
+            try {
+                const dbSettings = await FzBackend.fetchSettings();
+                let configData = {};
+                try {
+                    const res = await fetch('config.json?t=' + Date.now(), { cache: 'no-store' });
+                    if (res.ok) { const cfg = await res.json(); configData = (cfg && cfg.data) ? cfg.data : (cfg || {}); }
+                } catch (e) {}
+                const listLen = v => { try { const a = JSON.parse(v); return Array.isArray(a) ? a.length : -1; } catch (e) { return -1; } };
+                const migrate = {};
+                window.__fzDbSyncSuppress = true;
+                DB_SETTING_KEYS.forEach(k => {
+                    if (Object.prototype.hasOwnProperty.call(dbSettings, k)) {
+                        const v = dbSettings[k];
+                        localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+                        return;
+                    }
+                    let localVal = localStorage.getItem(k);
+                    const cfgVal = configData[k];
+                    const cfgStr = cfgVal === undefined ? null : (typeof cfgVal === 'string' ? cfgVal : JSON.stringify(cfgVal));
+                    // List wali cheezon mein lambi list jeetegi (purana data na khoye).
+                    if (cfgStr !== null && listLen(cfgStr) > listLen(localVal)) localVal = cfgStr;
+                    if (localVal === null && cfgStr !== null) localVal = cfgStr;
+                    if (localVal !== null) { localStorage.setItem(k, localVal); migrate[k] = localVal; }
+                });
+                window.__fzDbSyncSuppress = false;
+                if (Object.keys(migrate).length) {
+                    await FzBackend.saveSettings(migrate);
+                    dbSyncStatus('✅ Purana data database mein le aaya gaya hai — ab har save seedha database se sab ko jayega.');
+                } else {
+                    dbSyncStatus('✅ Database se settings aa gayi hain — har save seedha sab visitors ko jayega.');
+                }
+                loadGreeting(); populateThemeDropdown(); loadTicker(); loadAnnouncement();
+                loadSocialLinks(); loadStreams(); loadYtChannels(); loadPromoBannersTable();
+                if (typeof refreshAdsenseAdmin === 'function') refreshAdsenseAdmin();
+                applyAdminThemeSync();
+            } catch (e) {
+                window.__fzDbSyncSuppress = false;
+                dbSyncStatus('⚠️ Database se settings nahi aayein: ' + escAdmin(e.message || e));
+            }
         }
         // --- Stream test player ---
         let streamTestHls = null, streamTestTimer = null;
@@ -798,7 +817,7 @@
                     });
                     localStorage.setItem('fz_custom_streams', JSON.stringify(existing));
                     loadStreams();
-                    alert(added ? (added + ' channels import ho gaye Sir. Ab Publish section se publish karein taake sab ko dikhein.') : 'Koi naya channel nahi mila — ya file khaali hai ya channels pehle se maujood hain.');
+                    alert(added ? (added + ' channels import ho gaye Sir. Backend login ho to ye seedha database se sab ko dikhenge.') : 'Koi naya channel nahi mila — ya file khaali hai ya channels pehle se maujood hain.');
                 } catch(err) { alert('M3U file parh nahi sakay: ' + (err.message || err)); }
                 inputEl.value = '';
             };
@@ -987,13 +1006,13 @@
         function backendStatus(msg){ const el=document.getElementById('backendStatus'); if(el) el.innerHTML=msg; }
         async function refreshBackendSession(){
             try{
-                if(!window.FzBackend||!FzBackend.enabled){ backendStatus('⚪ Backend set nahi hai — purana Publish system chal raha hai.'); return; }
+                if(!window.FzBackend||!FzBackend.enabled){ backendStatus('⚪ Backend set nahi hai.'); return; }
                 const session=await FzBackend.getSession();
-                backendUser=session&&session.user?session.user:null;
+                backendUser=session&&session.user?session.user:null; window.__fzBackendLoggedIn=!!backendUser;
                 document.getElementById('backendLoginForm').classList.toggle('hidden',!!backendUser);
                 document.getElementById('backendTools').classList.toggle('hidden',!backendUser);
-                backendStatus(backendUser?'✅ Backend login hai ('+escAdmin(backendUser.email||'')+') — matches/channel setting/health check seedha database mein save honge.':'🔐 Backend login nahi hai — matches purane Publish tareeqe se jayenge. Asal login ke liye neeche email/password dein.');
-                if(backendUser) loadBackendMatches();
+                backendStatus(backendUser?'✅ Backend login hai ('+escAdmin(backendUser.email||'')+') — admin ki har cheez seedha database mein save hogi, sab ko foran dikhegi.':'🔐 Backend login nahi hai — save sirf is browser mein rahega. Sab ko dikhane ke liye neeche email/password se login karein.');
+                if(backendUser){ loadBackendMatches(); syncSettingsWithBackend(); }
             }catch(e){ backendStatus('⚠️ Backend se rabta nahi ho saka — purana system chal raha hai. ('+escAdmin(e.message||e)+')'); }
         }
         async function backendLogin(){
@@ -1001,10 +1020,10 @@
             const pass=document.getElementById('backendPass').value;
             if(!email||!pass){ alert('Email aur password dono likhein Sir.'); return; }
             backendStatus('⏳ Login ho raha hai…');
-            try{ await FzBackend.signIn(email,pass); document.getElementById('backendPass').value=''; await refreshBackendSession(); alert('Backend login ho gaya Sir! Ab Match Manager ke matches seedha database mein save honge.'); }
+            try{ await FzBackend.signIn(email,pass); document.getElementById('backendPass').value=''; await refreshBackendSession(); alert('Backend login ho gaya Sir! Ab admin ki har cheez seedha database mein save hogi.'); }
             catch(e){ backendStatus('❌ Login nahi hua: '+escAdmin(e.message||e)); }
         }
-        async function backendLogout(){ try{ await FzBackend.signOut(); }catch(e){} backendUser=null; refreshBackendSession(); }
+        async function backendLogout(){ try{ await FzBackend.signOut(); }catch(e){} backendUser=null; window.__fzBackendLoggedIn=false; refreshBackendSession(); }
         async function loadBackendMatches(){
             try{
                 const rows=await FzBackend.fetchAdminMatches();
@@ -1089,11 +1108,11 @@
                         doneLocal('Match database mein save ho gaya Sir — sab visitors ko foran dikhega, Publish ki zaroorat nahi.');
                     }).catch(e => {
                         if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
-                        doneLocal('Database mein save nahi hua (' + (e.message || e) + '). Match is browser mein save kar diya hai — Publish section se publish kar dein Sir.');
+                        doneLocal('Database mein save nahi hua (' + (e.message || e) + '). Match is browser mein save kar diya hai — internet check karke dobara save karein Sir.');
                     });
                 } else {
                     if (idx > -1 && list[idx]) list[idx] = item; else list.push(item);
-                    doneLocal('Match save ho gaya Sir! Backend login nahi hai, is liye sab visitors ko dikhane ke liye upar Publish section se publish karein.');
+                    doneLocal('Match save ho gaya Sir! Lekin Backend login nahi hai — sab ko dikhane ke liye upar 1. Backend Login karke dobara save karein.');
                 }
             };
             const homeFile = document.getElementById('matchHomeLogoFile').files[0];
@@ -1165,92 +1184,6 @@
             } else done();
         }
 
-        // --- GitHub Live Sync config.json Export / Copy / Import ---
-        function buildConfigJsonPayload() {
-            const keys = [
-                'fz_matches', 'fz_yt_channels', 'fz_custom_streams', 'fz_social_links', 
-                'fz_promo_banners', 'fz_theme', 'fz_custom_themes', 'fz_ticker_text', 'fz_ticker_color',
-                'fz_announcement_text', 'fz_announcement_color', 'fz_greeting_title', 'fz_greeting_powered',
-                'fz_greeting_title_color', 'fz_greeting_powered_color', 'fz_welcome_enabled',
-                'fz_maintenance', 'fz_maintenance_msg', 'fz_maintenance_color',
-                'fz_adsense_publisher_id', 'fz_adsense_ad_slot'
-            ];
-            const payload = { updatedAt: new Date().toISOString(), data: {} };
-            keys.forEach(k => {
-                const v = localStorage.getItem(k);
-                if (v !== null) payload.data[k] = v;
-            });
-            return JSON.stringify(payload, null, 2);
-        }
-
-        async function copyConfigJsonForGitHub() {
-            const jsonText = buildConfigJsonPayload();
-            try {
-                await navigator.clipboard.writeText(jsonText);
-                alert('config.json copy ho gaya Sir! Ab "GitHub par config.json kholein" button dabayein, wahan purana text hata kar ye paste karein aur Commit changes dabayein.');
-            } catch (e) {
-                const ta = document.createElement('textarea');
-                ta.value = jsonText;
-                document.body.appendChild(ta);
-                ta.select();
-                document.execCommand('copy');
-                document.body.removeChild(ta);
-                alert('config.json copy ho gaya Sir! Ab "GitHub par config.json kholein" button dabayein, wahan purana text hata kar ye paste karein aur Commit changes dabayein.');
-            }
-        }
-
-        function exportAdminBackupJson() {
-            const jsonText = buildConfigJsonPayload();
-            const blob = new Blob([jsonText], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'config.json';
-            a.click();
-            URL.revokeObjectURL(url);
-        }
-
-        function importAdminBackupJson(inputEl) {
-            const f = inputEl && inputEl.files && inputEl.files[0];
-            if (!f) return;
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const parsed = JSON.parse(e.target.result);
-                    const map = parsed && parsed.data ? parsed.data : parsed;
-                    if (!map || typeof map !== 'object') throw new Error('Invalid config.json format');
-                    Object.entries(map).forEach(([k, v]) => {
-                        if (typeof v === 'string') localStorage.setItem(k, v);
-                    });
-                    localStorage.setItem('fz_admin_published_at', new Date().toISOString());
-                    alert('config.json import ho gaya Sir! Admin dashboard refresh ho raha hai...');
-                    location.reload();
-                } catch(err) {
-                    alert('Invalid JSON file: ' + (err.message || 'Could not parse JSON'));
-                }
-            };
-            reader.readAsText(f);
-        }
-
-        function loginAdmin() {
-            const pass = document.getElementById('adminPass').value.trim();
-            const savedPass = localStorage.getItem('fz_admin_pass') || 'admin@2876';
-
-            if(pass === savedPass) {
-                localStorage.setItem('fz_admin_logged', 'true');
-                showDashboard();
-            } else {
-                document.getElementById('loginError').innerText = 'Invalid Password';
-            }
-        }
-
-        function logoutAdmin() {
-            localStorage.removeItem('fz_admin_logged');
-            document.getElementById('adminDashboard').style.display = 'none';
-            document.getElementById('loginWrapper').style.display = 'block';
-            document.getElementById('adminPass').value = '';
-        }
-
         function ensureZubiChannelEditable() {
             let existing = getYtChannels();
             const hasZubi = existing.some(c => (c.target || '').toLowerCase().includes('zubifactscreations') || (c.name || '').toLowerCase().includes('zubifacts'));
@@ -1272,7 +1205,6 @@
             document.getElementById('loginWrapper').style.display = 'none';
             document.getElementById('adminDashboard').style.display = 'block';
             ensureZubiChannelEditable();
-            updatePublishStatus();
             loadGreeting();
             populateThemeDropdown();
             loadTicker();
@@ -1451,7 +1383,7 @@
             const col = document.getElementById('tickerColorInput') ? document.getElementById('tickerColorInput').value : '#00ff88';
             localStorage.setItem('fz_ticker_text', txt);
             localStorage.setItem('fz_ticker_color', col);
-            alert('Ticker save ho gaya Sir. Sab visitors ko dikhane ke liye Publish section se publish karein.');
+            alert('Ticker save ho gaya Sir. Backend login ho to sab visitors ko foran dikhega.');
             document.getElementById('tickerFormContainer').classList.add('hidden');
         }
 
@@ -1562,7 +1494,7 @@
             document.getElementById('streamFeatured').checked = false;
             document.getElementById('editIndex').value = '-1';
 
-            alert('Stream save ho gaya Sir. Sab visitors ko dikhane ke liye Publish section se publish karein.');
+            alert('Stream save ho gaya Sir. Backend login ho to sab visitors ko foran dikhega.');
         }
 
         function loadStreams() {
@@ -1612,7 +1544,7 @@
             if(!key) { alert('Enter a valid YouTube API Key!'); return; }
             localStorage.setItem('fz_yt_api_key', key);
             document.getElementById('ytApiVaultContainer').classList.add('hidden');
-            alert('YouTube API Key is browser mein save ho gayi Sir. Ye Publish config mein nahi jati.');
+            alert('YouTube API Key is browser mein save ho gayi Sir. Ye database mein nahi jati.');
         }
 
         function closeYtChannelForm() {
@@ -1728,7 +1660,7 @@
             }catch(e){}
             refreshAdsenseAdmin();
             alert(viaDb ? 'Ho gaya Sir! Ads setting database mein save ho gayi — sab visitors tak foran jayegi.'
-                        : 'Ho gaya Sir! Ads setting is browser mein save ho gayi. Sab visitors tak bhejne ke liye neeche Publish wala step kar dein, ya Backend Login karke dobara save karein.');
+                        : 'Ho gaya Sir! Ads setting is browser mein save ho gayi. Sab visitors tak bhejne ke liye Backend Login karke dobara save karein.');
         }
         async function clearAdsenseSettings(){
             localStorage.setItem('fz_adsense_publisher_id','');
@@ -1740,7 +1672,7 @@
                 }
             }catch(e){}
             refreshAdsenseAdmin();
-            alert('Ads band kar diye gaye hain, Sir. Agar Publish se lagaye thay to ek dafa Publish bhi kar dein.');
+            alert('Ads band kar diye gaye hain, Sir. Backend login ho to ye database se bhi hat gaye hain.');
         }
         document.addEventListener('DOMContentLoaded', refreshAdsenseAdmin);
     </script>
