@@ -859,6 +859,7 @@
                 <div class="menu-title">Main</div>
                 <div class="menu-item active" onclick="openLiveEvents(this);updateMenu(this)">((•)) Live Events</div>
                 <div class="menu-item" onclick="openTrendingNews(this);updateMenu(this)">📰 Trending News</div>
+                <div class="menu-item" onclick="openLiveScore(this);updateMenu(this)">🏏 Live Score</div>
                 <div class="menu-item" onclick="openSportsTab(this);updateMenu(this)">⚽ Sports</div>
                 <div class="menu-item" onclick="openCategoriesTab(this);updateMenu(this)">📺 Categories</div>
                 <div class="menu-item" onclick="setCategory('all', this)">🌍 All Global Channels</div>
@@ -2651,7 +2652,7 @@
 
     // Trending News: likhi hui khabrein (headlines), toggle se khulti/band hoti hain.
     // Khabrein muft public RSS feeds se apne aap aati hain, source ke naam ke saath.
-    let trendingOpen=false, newsMode=false, trendingItems=[], trendingLoadedAt=0, trendingLoading=false, trendingShown=6;
+    let trendingOpen=false, newsMode=false, scoreMode=false, trendingItems=[], trendingLoadedAt=0, trendingLoading=false, trendingShown=6;
     const TRENDING_FEEDS=[
         {source:'Dawn', url:'https://www.dawn.com/feeds/home'},
         {source:'BBC', url:'https://feeds.bbci.co.uk/news/rss.xml'},
@@ -2711,13 +2712,13 @@
         if(box) box.innerHTML=trendingListHtml();
     };
     window.openTrendingNews=function(){
-        newsMode=true; trendingOpen=true;
+        newsMode=true; trendingOpen=true; scoreMode=false;
         openLiveEvents(null,true);
         loadTrendingNews(false);
         setTimeout(()=>{ const t=document.getElementById('trendingNewsBox'); if(t) t.scrollIntoView({behavior:'smooth',block:'start'}); },60);
     };
     window.toggleTrendingNews=function(){
-        newsMode=!newsMode; trendingOpen=newsMode;
+        newsMode=!newsMode; trendingOpen=newsMode; if(newsMode) scoreMode=false;
         renderEvents();
         if(newsMode) loadTrendingNews(false);
     };
@@ -2728,14 +2729,29 @@
     // Khuli hon to har 10 minute khud taza ho jayein
     setInterval(()=>{ if(newsMode && !document.hidden) loadTrendingNews(true); },10*60*1000);
 
-    function heroMatch(){
+    window.toggleLiveScore=function(){
+        scoreMode=!scoreMode; if(scoreMode){ newsMode=false; trendingOpen=false; }
+        renderEvents();
+        if(scoreMode) loadEvents(true);
+    };
+    window.openLiveScore=function(){
+        scoreMode=true; newsMode=false; trendingOpen=false;
+        openLiveEvents(null,true);
+        loadEvents(true);
+    };
+    function liveScoreHtml(){
         const live=eventsData.filter(m=>m.status==='live');
-        if(live.length) return live[0];
-        const up=eventsData.filter(m=>m.status==='upcoming'&&m.start).sort((a,b)=>new Date(a.start)-new Date(b.start));
-        return up.length?up[0]:null;
+        if(!live.length) return '<div class="events-empty">Abhi koi live match nahi hai.</div>';
+        return '<div class="events-list">'+live.map(matchCardHtml).join('')+'</div>'
+            +'<div class="attribution">Match schedule &amp; scores: <a href="https://sportscore.com/" rel="dofollow" target="_blank">Powered by SportScore</a></div>';
     }
-    function heroHtml(){
-        const m=heroMatch(); if(!m) return '';
+    function heroMatches(){
+        const live=eventsData.filter(m=>m.status==='live');
+        const up=eventsData.filter(m=>m.status==='upcoming'&&m.start).sort((a,b)=>new Date(a.start)-new Date(b.start));
+        return live.concat(up).slice(0,3);
+    }
+    function heroHtml(m){
+        if(!m) return '';
         const isLive=m.status==='live';
         const score=(m.homeScore!==''&&m.homeScore!=null&&m.awayScore!==''&&m.awayScore!=null)?'<div class="hero-score">'+fzEsc(m.homeScore)+' - '+fzEsc(m.awayScore)+'</div>':'';
         const when=isLive?(m.statusText?'<div class="hero-when">'+fzEsc(m.statusText)+'</div>':'')
@@ -2760,8 +2776,7 @@
     }
     function heroSliderHtml(){
         const slides=[];
-        const hero=heroHtml();
-        if(hero) slides.push('<div class="hero-slide">'+hero+'</div>');
+        heroMatches().forEach(m=>{ const hero=heroHtml(m); if(hero) slides.push('<div class="hero-slide">'+hero+'</div>'); });
         promoSlideSrcs().forEach(src=>slides.push('<div class="hero-slide promo-slide"><img src="'+fzEsc(src)+'" alt="Banner" loading="lazy" decoding="async"></div>'));
         heroSlideCount=slides.length;
         if(!slides.length) return '';
@@ -2806,12 +2821,19 @@
         let html=heroHtmlSafe+'<div class="sport-chips">';
         SPORT_META.forEach(sp=>{
             const c=counts.bySport[sp.id]||0;
-            html+='<button class="sport-chip'+(!newsMode&&eventSportFilter===sp.id?' active':'')+'" onclick="setEventSport(\''+sp.id+'\')">'+sp.icon+'<small>'+sp.label+'</small><span class="chip-count">'+c+'</span></button>';
-            if(sp.id==='cricket') html+='<button class="sport-chip'+(newsMode?' active':'')+'" onclick="toggleTrendingNews()">📰<small>Trending News</small></button>';
+            html+='<button class="sport-chip'+(!newsMode&&!scoreMode&&eventSportFilter===sp.id?' active':'')+'" onclick="setEventSport(\''+sp.id+'\')">'+sp.icon+'<small>'+sp.label+'</small><span class="chip-count">'+c+'</span></button>';
+            if(sp.id==='cricket') html+='<button class="sport-chip'+(newsMode?' active':'')+'" onclick="toggleTrendingNews()">📰<small>Trending News</small></button>'
+                +'<button class="sport-chip'+(scoreMode?' active':'')+'" onclick="toggleLiveScore()">🏏<small>Live Score</small></button>';
         });
         html+='</div>';
         if(newsMode){
             try{ html+=trendingNewsHtml(); }catch(e){}
+            container.innerHTML=html;
+            startHeroSlider();
+            return;
+        }
+        if(scoreMode){
+            try{ html+=liveScoreHtml(); }catch(e){}
             container.innerHTML=html;
             startHeroSlider();
             return;
@@ -2834,7 +2856,7 @@
         container.innerHTML=html;
         startHeroSlider();
     }
-    window.setEventSport=function(id){ newsMode=false; trendingOpen=false; eventSportFilter=id; eventsShown=12; renderEvents(); };
+    window.setEventSport=function(id){ newsMode=false; trendingOpen=false; scoreMode=false; eventSportFilter=id; eventsShown=12; renderEvents(); };
     window.setEventStatus=function(id){ eventStatusFilter=id; eventsShown=12; renderEvents(); };
 
     function setActiveNavByView(view){
@@ -2843,7 +2865,7 @@
         });
     }
     function openLiveEvents(btn,keepNews){
-        if(!keepNews){ newsMode=false; trendingOpen=false; }
+        if(!keepNews){ newsMode=false; trendingOpen=false; scoreMode=false; }
         currentView='events'; setActiveNavByView('events'); eventsShown=12;
         const si=document.getElementById('searchInput'); if(si) si.value='';
         syncSearchBarVisibility();
@@ -3056,7 +3078,7 @@
     window.goHomeRefresh=function(){
         currentView='events'; setActiveNavByView('events');
         const si=document.getElementById('searchInput'); if(si) si.value='';
-        eventSportFilter='all'; eventStatusFilter='all'; eventsShown=12;
+        eventSportFilter='all'; eventStatusFilter='all'; eventsShown=12; newsMode=false; trendingOpen=false; scoreMode=false;
         syncSearchBarVisibility(); syncPromoBannerVisibility();
         renderEvents();
         const sc=document.getElementById('scrollArea'); if(sc) sc.scrollTop=0;
