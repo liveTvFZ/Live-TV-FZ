@@ -30,16 +30,8 @@
 <div class="wrap">
   <img class="logo" src="icon.svg" alt="Live TV FZ" style="border-radius:22px">
   <h1>Live TV FZ</h1>
-  <p class="tag">Wahi Live TV FZ, ab app ki surat mein — Live Events, Sports aur Categories, seedha aapke phone par.</p>
 
   <div class="card">
-    <h2>App mein kya hai?</h2>
-    <ul>
-      <li>Live Events — matches, score aur countdown</li>
-      <li>Sports aur Categories — saare channels ek jagah</li>
-      <li>Full-screen player, favorites aur search</li>
-      <li>App wohi website kholti hai, is liye har update foran app mein bhi aa jata hai</li>
-    </ul>
     <div class="meta">
       <span>Version 1.1</span><span>Size 141 KB</span><span>Android 5.0+</span><span>Free</span>
     </div>
@@ -48,21 +40,6 @@
   <button class="dl" id="downloadBtn" type="button">⬇ Download App (APK)</button>
   <div id="status"></div>
   <a class="back" href="./">← Website par wapas jayein</a>
-
-  <div class="card" style="margin-top:22px">
-    <h2>Install kaise karein?</h2>
-    <ol>
-      <li>Upar wala <b>Download App</b> button dabayein, file download ho jayegi.</li>
-      <li>Download hui <b>Live-TV-FZ.apk</b> file par tap karein.</li>
-      <li>Phone agar pooche ke "is source se install karein?" to <b>Allow / Install</b> dabayein. Ye aam baat hai kyunke app Play Store se nahi aa rahi.</li>
-      <li>Install ho jaye to home screen par <b>Live TV FZ</b> ka icon aa jayega.</li>
-    </ol>
-  </div>
-
-  <div class="card">
-    <h2>Note</h2>
-    <p>App chalane ke liye internet chahiye. Channels aur matches website wale hi hain — koi alag account nahi banana.</p>
-  </div>
 </div>
 <script>
 document.getElementById('downloadBtn').addEventListener('click', async function () {
@@ -80,7 +57,7 @@ document.getElementById('downloadBtn').addEventListener('click', async function 
     a.download = 'Live-TV-FZ.apk';
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
-    status.textContent = 'Download shuru ho gaya hai. File par tap karke install karein.';
+    status.textContent = 'Download shuru ho gaya hai.';
   } catch (e) {
     status.textContent = 'Download nahi ho saka — internet check karke dobara try karein.';
   }

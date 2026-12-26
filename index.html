@@ -545,7 +545,19 @@
         @media(max-width:768px){.status-filters{gap:6px}.status-btn{padding:8px 3px;font-size:12px}.match-teams{grid-template-columns:1fr auto 1fr}.match-team img,.team-fallback{width:44px;height:44px}.match-team{font-size:13px;gap:8px}.match-mid{min-width:82px}.sport-logo{width:88px;height:88px}.sports-grid{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.header-logo-title{font-size:18px}.header-icon-btn{width:34px}}
         .fz-ad-slot{display:none;margin:14px auto;max-width:760px;width:calc(100% - 24px);text-align:center;overflow:hidden}
         .fz-ad-slot.on{display:block}
-    </style>
+    
+        /* Performance: smooth scroll on mobile */
+        *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+        .match-card,.group-card,.server-choice,.match-channel,.sport-channel{content-visibility:auto;contain-intrinsic-size:auto 90px}
+        .match-card,.group-card{box-shadow:none!important}
+        .cat-icon-svg,.nav-item.active,.nav-item:hover,.fav-btn.active{filter:none!important}
+        #scrollArea{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+        img{decoding:async}
+        @media(max-width:820px){
+          *{box-shadow:none!important;text-shadow:none!important}
+          .ticker-text{will-change:auto}
+        }
+</style>
 </head>
 <body>
 
@@ -712,7 +724,7 @@
     <div id="networkModal" class="fz-modal" onclick="if(event.target===this)closeNetworkStream()">
         <div class="fz-modal-box">
             <h3>🌐 Network Stream</h3>
-            <div class="fz-modal-sub">Apna stream link daal kar yahin chalayein. Sirf wohi link lagayein jo aapke apne ya free/legal hon.</div>
+            
             <input class="fz-input" id="networkName" placeholder="Naam (optional)">
             <input class="fz-input" id="networkUrl" placeholder="https://.../stream.m3u8">
             <button class="official-btn" style="width:100%;border:none;cursor:pointer;" onclick="playNetworkStream()">▶ Play</button>
@@ -2494,22 +2506,21 @@
         document.getElementById('matchPopupSub').innerText=sub;
         let html='';
         if(m.servers&&m.servers.length){
-            html+='<div class="fz-modal-sub" style="margin-bottom:12px;">Multiple Links Available — apna server chunein</div>';
+            html+='<div class="fz-modal-sub" style="margin-bottom:12px;">Multiple Links Available</div>';
             m.servers.forEach((s,i)=>{
                 html+='<button class="server-choice" onclick="playMatchServer('+i+')"><span>▶ '+fzEsc(s.name)+'</span><span>›</span></button>';
             });
         }
         if(m.officialUrl) html+='<a class="official-btn" href="'+fzEsc(m.officialUrl)+'" target="_blank" rel="noopener">Official par dekhein ↗</a>';
         if(!m.servers||!m.servers.length){
-            html+='<div class="match-note">Is match ka apna stream link abhi nahi laga, is liye yahan sirf schedule aur score hai.<br>Neeche is site ke <b>sports channels</b> hain — match in mein se kisi par ho sakta hai, channel chala kar dekhein.</div>';
             if(allChannels.length===0){
-                html+='<div class="events-empty" style="margin-bottom:12px;">Channels abhi load ho rahe hain…<br>Thodi dair baad ye match dobara kholein.</div>';
+                html+='<div class="events-empty" style="margin-bottom:12px;">Channels load ho rahe hain…</div>';
             } else {
                 const chans=matchSportsChannels(m);
                 if(chans.length===0){
-                    html+='<div class="events-empty" style="margin-bottom:12px;">Sports channels abhi nahi mile.<br>Neeche Categories se channels dekh sakte hain.</div>';
+                    html+='<div class="events-empty" style="margin-bottom:12px;">Sports channels nahi mile.</div>';
                 } else {
-                    html+='<div class="match-channels-heading">🏆 Sports Channels — tap karke chalayein</div>';
+                    html+='<div class="match-channels-heading">🏆 Sports Channels</div>';
                     fzPopupChans=chans; fzPopupShown=Math.min(15,chans.length);
                     chans.slice(0,15).forEach(ch=>{ html+=matchChannelBtnHtml(ch); });
                     if(chans.length>15) html+='<button class="fz-cancel" style="margin-bottom:9px;" onclick="showMoreMatchChannels(this)">⬇ Aur channels dikhayein ('+(chans.length-15)+' baaki)</button>';
