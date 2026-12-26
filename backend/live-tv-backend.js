@@ -100,6 +100,16 @@
       return (r.data || []).map(normalizeMatch);
     });
   }
+  function updatePassword(newPassword) {
+    if (!enabled) return Promise.reject(new Error('Backend abhi set nahi hai'));
+    return init().then(function (db) { return db.auth.updateUser({ password: newPassword }); })
+      .then(function (r) { if (r.error) throw r.error; return r.data; });
+  }
+  function updateEmail(newEmail) {
+    if (!enabled) return Promise.reject(new Error('Backend abhi set nahi hai'));
+    return init().then(function (db) { return db.auth.updateUser({ email: newEmail }); })
+      .then(function (r) { if (r.error) throw r.error; return r.data; });
+  }
   function signOut() {
     if (!enabled) return Promise.resolve();
     return init().then(function (db) { return db.auth.signOut(); });
@@ -201,7 +211,7 @@
     init: init,
     fetchPublicData: fetchPublicData,
     applyChannelOverrides: applyChannelOverrides,
-    signIn: signIn, signOut: signOut, getSession: getSession, fetchAdminMatches: fetchAdminMatches,
+    signIn: signIn, signOut: signOut, getSession: getSession, updatePassword: updatePassword, updateEmail: updateEmail, fetchAdminMatches: fetchAdminMatches,
     saveMatch: saveMatch, deleteMatch: deleteMatch,
     setChannelOverride: setChannelOverride, saveSetting: saveSetting, saveSettings: saveSettings, fetchSettings: fetchSettings,
     checkChannel: checkChannel, runHealthCheck: runHealthCheck

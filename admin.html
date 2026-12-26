@@ -89,17 +89,18 @@
         }
 /* ===== Pill bar list look (Sir ki image jaisa, medium size) ===== */
 :root{--bg-body:#f4f6fb;--panel-bg:#ffffff;--border-color:#d7e0ec;--text-main:#14213d;--text-muted:#475569;--accent:#1559c7;--accent-hover:#0f47a3;--danger:#d92d20}
-body{background:#f4f6fb;color:#14213d}
+body{background:#14275c;color:#ffffff}
 .admin-menu{display:none !important}
-.dash-header{background:#fff;border:1px solid #d7e0ec;border-top:5px solid #1559c7;color:#14213d;border-radius:18px}
-.dash-header h2{color:#14275c !important}
+.dash-header{background:#1b3570;border:1px solid #2b4a8f;border-top:5px solid #d92d20;color:#ffffff;border-radius:18px}
+.dash-header h2{color:#ffffff !important}
 .neumorph-card-login{background:#fff;border-color:#d7e0ec;color:#14213d}
 .neumorph-card-login h2{color:#14275c}
 .neumorph-card-login p{color:#475569}
 .avatar-circle{background:#e8f0fe;border-color:#c7d8f5}
 .neumorph-input{background:#fff;border-color:#b9c6d6;color:#14213d}
 .dash-card{background:transparent;border:none;border-top:none;padding:0;margin-bottom:12px;color:#14213d;box-shadow:none}
-.pill-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:56px;padding:12px 22px;border:none;border-radius:999px;color:#fff;font-size:16px;font-weight:700;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(20,39,92,.18);line-height:1.3}
+.pill-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;height:56px;min-height:56px;max-height:56px;box-sizing:border-box;padding:0 22px;white-space:nowrap;overflow:hidden;border:none;border-radius:999px;color:#fff;font-size:16px;font-weight:700;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(20,39,92,.18);line-height:1.3}
+.pill-bar>span:first-child{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pill-bar .pill-arrow{flex:0 0 auto;font-size:14px;opacity:.95}
 .pill-body{display:none;background:#fff;border:1px solid #d7e0ec;border-radius:20px;padding:16px;margin-top:10px;color:#14213d}
 .dash-card.open .pill-body{display:block}
@@ -121,7 +122,7 @@ td a,a{color:#1559c7}
 .empty-notice,.test-status{color:#475569}
 .publish-status{background:#fdeceb;color:#7a271a}
 .publish-status.ok{background:#e8f0fe}
-@media(max-width:640px){.pill-bar{min-height:54px;padding:11px 20px;font-size:15.5px}.pill-body{padding:14px}}
+@media(max-width:640px){.pill-bar{height:54px;min-height:54px;max-height:54px;padding:0 20px;font-size:15.5px}.pill-body{padding:14px}}
 </style>
 </head>
 <body>
@@ -167,6 +168,17 @@ td a,a{color:#1559c7}
                 </div>
                 <div id="backendTools" class="hidden">
                     <button type="button" class="btn btn-secondary" onclick="backendLogout()">Backend Logout</button>
+                    <div style="margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
+                        <div style="font-size:14px; font-weight:700; margin-bottom:8px;">Admin ID / Password Badlein</div>
+                        <p style="font-size:12px; color:var(--text-muted); line-height:1.6;">Abhi login is email se hai: <b id="backendCurrentEmail">—</b></p>
+                        <div class="form-group"><label>Naya Password</label><input type="password" id="backendNewPass" placeholder="naya mazboot password" autocomplete="new-password"></div>
+                        <div class="form-group"><label>Naya Password Dobara Likhein</label><input type="password" id="backendNewPass2" placeholder="wahi password dobara" autocomplete="new-password"></div>
+                        <button type="button" class="btn" onclick="changeAdminPassword()">Password Badlein</button>
+                        <div class="form-group" style="margin-top:14px;"><label>Naya Email (ID)</label><input type="email" id="backendNewEmail" placeholder="naya email likhein" autocomplete="email"></div>
+                        <button type="button" class="btn btn-secondary" onclick="changeAdminEmail()">Email Badlein</button>
+                        <p style="font-size:12px; color:var(--text-muted); line-height:1.6; margin-top:8px;">Note: Email badalne par naye email par <b>confirmation email</b> jayegi — wahan confirm karne ke baad hi nayi ID se login hoga. Tab tak purani ID hi chalegi.</p>
+                        <div id="backendAccountStatus" style="font-size:12px; font-weight:700; margin-top:8px;"></div>
+                    </div>
                     <div style="margin-top:14px; border-top:1px solid var(--border-color); padding-top:12px;">
                         <div style="font-size:12px; font-weight:700; margin-bottom:8px;">Channel On/Off + Order (database)</div>
                         <p style="font-size:11px; color:var(--text-muted); line-height:1.6;">Channel ki ID likhein (website par channel ke naam ke saath wali id, maslan <b>GeoNews.pk</b>). Band kiya gaya channel sab visitors se chhup jayega. Order mein chhota number pehle aayega.</p>
@@ -1012,6 +1024,7 @@ td a,a{color:#1559c7}
                 backendUser=session&&session.user?session.user:null; window.__fzBackendLoggedIn=!!backendUser;
                 document.getElementById('backendLoginForm').classList.toggle('hidden',!!backendUser);
                 document.getElementById('backendTools').classList.toggle('hidden',!backendUser);
+                const ce=document.getElementById('backendCurrentEmail'); if(ce) ce.textContent=backendUser?(backendUser.email||'—'):'—';
                 backendStatus(backendUser?'✅ Backend login hai ('+escAdmin(backendUser.email||'')+') — admin ki har cheez seedha database mein save hogi, sab ko foran dikhegi.':'🔐 Backend login nahi hai — save sirf is browser mein rahega. Sab ko dikhane ke liye neeche email/password se login karein.');
                 if(backendUser){ loadBackendMatches(); syncSettingsWithBackend(); }
             }catch(e){ backendStatus('⚠️ Backend se rabta nahi ho saka — purana system chal raha hai. ('+escAdmin(e.message||e)+')'); }
@@ -1025,6 +1038,26 @@ td a,a{color:#1559c7}
             catch(e){ backendStatus('❌ Login nahi hua: '+escAdmin(e.message||e)); }
         }
         async function backendLogout(){ try{ await FzBackend.signOut(); }catch(e){} backendUser=null; window.__fzBackendLoggedIn=false; refreshBackendSession(); }
+        function accountStatus(msg){ const el=document.getElementById('backendAccountStatus'); if(el) el.innerHTML=msg; }
+        async function changeAdminPassword(){
+            if(!backendUser){ alert('Pehle Backend Login karein Sir, phir password badlega.'); return; }
+            const p1=document.getElementById('backendNewPass').value;
+            const p2=document.getElementById('backendNewPass2').value;
+            if(!p1||p1.length<8){ accountStatus('❌ Naya password kam az kam 8 harf ka rakhein Sir.'); return; }
+            if(p1!==p2){ accountStatus('❌ Dono password ek jaise nahi hain Sir — dobara check karke likhein.'); return; }
+            accountStatus('⏳ Password badla ja raha hai…');
+            try{ await FzBackend.updatePassword(p1); document.getElementById('backendNewPass').value=''; document.getElementById('backendNewPass2').value=''; accountStatus('✅ Password badal gaya Sir! Agli baar naye password se login hoga, isay mehfooz jagah likh lein.'); }
+            catch(e){ accountStatus('❌ Password nahi badla: '+escAdmin(e.message||e)); }
+        }
+        async function changeAdminEmail(){
+            if(!backendUser){ alert('Pehle Backend Login karein Sir, phir email badlega.'); return; }
+            const em=document.getElementById('backendNewEmail').value.trim();
+            if(!em||em.indexOf('@')<1){ accountStatus('❌ Sahi naya email likhein Sir.'); return; }
+            if(backendUser.email && em.toLowerCase()===String(backendUser.email).toLowerCase()){ accountStatus('❌ Ye wohi purana email hai Sir — naya email likhein.'); return; }
+            accountStatus('⏳ Email badla ja raha hai…');
+            try{ await FzBackend.updateEmail(em); document.getElementById('backendNewEmail').value=''; accountStatus('✅ Confirmation email bhej di gayi hai Sir — naye email par ja kar confirm karein, uske baad nayi ID se login hoga. Tab tak purani ID chalegi.'); }
+            catch(e){ accountStatus('❌ Email nahi badla: '+escAdmin(e.message||e)); }
+        }
         async function loadBackendMatches(){
             try{
                 const rows=await FzBackend.fetchAdminMatches();
